@@ -22,7 +22,7 @@ So the lab draws that causal chain on screen for whichever target is selected: a
 
 **[systemslibrarian.github.io/crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/)**
 
-Step through a side-by-side oscilloscope where the vulnerable trace swings with secret-dependent division timing while the patched Barrett-reduction trace stays flat, then run a live attack that reconstructs all 768 ML-KEM-768 secret coefficients one by one and verifies them against the real key. Toggle between a simulated Cortex-A7 (Raspberry Pi 2, `__divsi3` software division, a 20-cycle step) and a Cortex-M4 (STM32F407VG, hardware `udiv`, a 2-cycle step) and watch the whole causal chain — thresholds, probes, bands, truth table — move to that target's real numbers.
+Step through a side-by-side oscilloscope where the vulnerable trace swings with secret-dependent division timing while the patched Barrett-reduction trace stays flat, then run a live attack that demonstrates inference on a reduced 768-coefficient teaching secret modeled on ML-KEM-768. Toggle between a simulated Cortex-A7 (Raspberry Pi 2, `__divsi3` software division, a 20-cycle step) and a Cortex-M4 (STM32F407VG, hardware `udiv`, a 2-cycle step) and watch the whole causal chain — thresholds, probes, bands, truth table — move to that target's real numbers.
 
 ## What Can Go Wrong
 
@@ -32,6 +32,7 @@ Step through a side-by-side oscilloscope where the vulnerable trace swings with 
 - **Other side channels still exist.** Timing leakage is only one class of implementation failure; cache effects, EM leakage, power analysis, speculative execution, and fault injection are separate attack surfaces.
 - **Compiler behavior matters.** Modern x86_64 often rewrites division by a constant into multiplication automatically, but some build configurations such as `-Os` can reintroduce actual division on certain targets.
 - **Formal verification and constant-time guarantees are different properties.** A program can be functionally correct and still leak through timing if the implementation path is not side-channel-audited.
+- **Release evidence has several parts.** Check functional outputs against vectors. Inspect the binary built for the supported compiler, target, optimization and LTO settings, and record its hash. For physical timing evidence, compare matched classes and include an A/A baseline and a known-leaking positive control. Record run exclusions and correctness checks. An inconclusive result leaves the constant-time claim open.
 
 ## Real-World Usage
 
@@ -60,8 +61,8 @@ npm run dev
 ## What You Learn In 3 Minutes
 
 - **The bug**: a single `/ KYBER_Q` on a secret-dependent numerator inside `poly_tomsg` and `poly_compress` leaks key bits through variable division cost — a `__divsi3` software routine on the paper's Cortex-A7 build, a hardware `udiv` on Cortex-M4.
-- **The fix**: replace the divide with a multiply and a shift, so the secret path becomes constant-time. What pq-crystals actually shipped (commit `dda29cc`, 1 December 2023) is `t <<= 1; t += 1665; t *= 80635; t >>= 28;` where `80635 = floor(2^28/3329)`; the lab's own model computes the equivalent 32-bit form `(x * (floor(2^32/q) + 1)) >> 32`, i.e. `× 1,290,168`. Both were checked to equal `floor(x / 3329)` on every numerator this line can produce.
-- **The proof**: an in-browser oscilloscope shows the vulnerable mean swinging while the patched mean is flat, and a live attack reconstructs all 768 ML-KEM-768 secret coefficients purely from the modelled `poly_tomsg` division cost — each coefficient is inferred from which side of the target's cost step the timing lands on, never read directly — then verified against the real key. On the patched (constant-time) path the identical attack recovers nothing.
+- **The fix**: replace the divide with a multiply and a shift, to remove the known divide from this model. What pq-crystals actually shipped (commit `dda29cc`, 1 December 2023) is `t <<= 1; t += 1665; t *= 80635; t >>= 28;` where `80635 = floor(2^28/3329)`; the lab's own model computes the equivalent 32-bit form `(x * (floor(2^32/q) + 1)) >> 32`, i.e. `× 1,290,168`. Both were checked to equal `floor(x / 3329)` on every numerator this line can produce.
+- **What the model demonstrates**: the vulnerable timing varies with the selected model’s division cost. The patched trace is flat by design. Arithmetic equivalence confirms the same compression outputs on the covered domain. Review the compiled binary and measure the target independently before making timing or hardware assurance claims.
 - **The point**: NIST standardisation is a mathematical contract; side-channel safety is a separate property and has to be audited per target. The two targets here do not even use the same *mechanism*: the Cortex-A7 build calls a software divider, the Cortex-M4 executes a hardware one, their cost steps land at completely different numerators, and `-Os` can reintroduce division on platforms x86_64 normally avoids.
 
 ## Highlights
@@ -70,9 +71,9 @@ npm run dev
 
 - **Why division leaks** — a division-cost band number line makes the invisible visible: the numerator's magnitude picks a cost band, so the clock moves with the secret. The bands are the selected target's measured steps, the unreachable numerators are shaded out, and the figure states its own source.
 - **Two-probe walkthrough** — one coefficient recovered in slow motion (probes `t=832`/`t=833` on Cortex-A7, `t=191`/`t=192` on Cortex-M4, the step crossing, the fast/slow truth table) so the mass recovery reads as "the same trick 768 times."
-- **Barrett in 30 seconds** — the vulnerable divide sits beside the patched multiply-and-shift, and the band graphic goes flat, so "constant-time" is shown, not asserted.
+- **Barrett in 30 seconds** — the vulnerable divide sits beside the patched multiply-and-shift, and the band graphic goes flat, because the patched model assigns one cost.
 - **Flip to patched** — the same dataset on the same axes; the vulnerable signal swings and the patched signal goes flat. The signature "aha" moment.
-- **Live recovery** — 768 coefficients reconstructed one by one, with a gold pill that confirms a verified match against the real key.
+- **Live recovery** — 768 coefficients reconstructed one by one, with a gold pill that confirms a verified match against the generated teaching secret.
 - **Two platforms** — toggle a simulated Cortex-A7 (Raspberry Pi 2) or Cortex-M4 and the mechanism itself changes: software `__divsi3` with a 20-cycle step at coefficient 833, versus hardware `udiv` with a 2-cycle step at coefficient 192. Same bug, different physics, much narrower signal.
 
 > Want animated captures? `docs/CAPTURES.md` has exact framing instructions for an optional `flip-to-patched.gif` and `attack-progression.png`. Drop them into `docs/` to embed them here; until then the poster above and the [live demo](https://systemslibrarian.github.io/crypto-lab-kyberslash/) carry the visuals.

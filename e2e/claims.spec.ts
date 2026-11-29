@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 /**
  * Claims spec — the page's headline verdicts, counters and failure paths,
  * asserted against values the page itself computed.
@@ -47,24 +48,24 @@ test('exhibit 2 — the leak verdict is what the page’s own numbers imply', as
   // The two trace cards each publish their own mean and variance span.
   const vulnFooter = await textOf(page.locator('.trace-card--danger footer'));
   const safeFooter = await textOf(page.locator('.trace-card--safe footer'));
-  const vulnMean = n(vulnFooter.split('Variance')[0]);
-  const safeMean = n(safeFooter.split('Variance')[0]);
-  const vulnSpan = n(vulnFooter.split('Variance span:')[1]);
-  const safeSpan = n(safeFooter.split('Variance span:')[1]);
+  const vulnMean = n(vulnFooter.split('Range')[0]);
+  const safeMean = n(safeFooter.split('Range')[0]);
+  const vulnSpan = n(vulnFooter.split('Range (max − min):')[1]);
+  const safeSpan = n(safeFooter.split('Range (max − min):')[1]);
 
-  // The patched path is constant-time: its spread is exactly zero, and the
+  // The patched model assigns a single cost so its range is zero, and the
   // page must say so rather than quietly reading 0x.
   expect(safeSpan).toBe(0);
   expect(vulnSpan).toBeGreaterThan(0);
 
   const verdict = page.locator('#exhibit-2 .verdict');
   const rows = await allTextOf(verdict.locator('.verdict-row'));
-  const varianceRatio = rows.find((r) => r.includes('Variance ratio'))!;
+  const rangeRatio = rows.find((r) => r.includes('Range ratio'))!;
   const meanDelta = rows.find((r) => r.includes('Mean delta'))!;
   const meanRatio = rows.find((r) => r.includes('Mean ratio'))!;
 
-  // Infinite spread ratio, because the denominator really is zero.
-  expect(varianceRatio).toContain('∞× wider');
+  // A zero denominator makes the range ratio undefined.
+  expect(rangeRatio).toContain('Undefined (patched range is zero)');
   // Mean delta must equal the difference of the two published means.
   expect(Math.abs(n(meanDelta.split('Mean delta')[1]) - (vulnMean - safeMean))).toBeLessThanOrEqual(1);
   // Mean ratio must equal their quotient.
@@ -72,7 +73,7 @@ test('exhibit 2 — the leak verdict is what the page’s own numbers imply', as
 
   await expect(verdict).toHaveClass(/verdict--leak/);
   expect(await textOf(verdict.locator('.verdict-headline'))).toBe(
-    'Leak detected — vulnerable path swings, patched path is flat.',
+    'Modeled contrast — vulnerable costs vary and patched costs are fixed by design.',
   );
 });
 
@@ -209,7 +210,7 @@ test('exhibit 3 — the vulnerable run recovers all 768 coefficients and verifie
   expect(Number(queries[1])).toBeGreaterThan(0);
 
   // The statistical test says the signal is real.
-  expect(await textOf(page.locator('.analysis-box strong'))).toBe('Signal present');
+  expect(await textOf(page.locator('.analysis-box strong'))).toBe('Signal present in the model');
 
   // Every milestone was crossed, and the log recorded the completion.
   await expect(page.locator('.milestone:not(.is-reached)')).toHaveCount(0);
@@ -228,7 +229,7 @@ test('exhibit 3 — the patched run is the failure path: nothing leaks, and it s
 
   // Zero recovery, stated as a verdict rather than left blank.
   await expect(page.locator('.match-pill')).toHaveClass(/match-pill--neutral/);
-  expect(await textOf(page.locator('.match-pill'))).toBe('Patched path · zero coefficients leaked');
+  expect(await textOf(page.locator('.match-pill'))).toBe('Patched model · zero coefficients recovered in this run');
   expect(n(await textOf(page.locator('.recovery-header strong')))).toBe(0);
   await expect(page.locator('.recovery-grid .recovery-cell--unknown')).toHaveCount(768);
   await expect(page.locator('.recovery-grid .recovery-cell--pos')).toHaveCount(0);
@@ -243,39 +244,41 @@ test('exhibit 3 — the patched run is the failure path: nothing leaks, and it s
   expect(Number(queries[1])).toBe(Number(queries[2]));
 
   // And the reason is on screen.
-  expect(await textOf(page.locator('.analysis-box strong'))).toBe('Noise floor only');
-  await expect(page.locator('.attack-log-list')).toContainText('no statistical signal above noise floor');
+  expect(await textOf(page.locator('.analysis-box strong'))).toBe('No signal detected in this modeled run');
+  await expect(page.locator('.attack-log-list')).toContainText('no modeled signal detected');
   await expect(page.locator('.milestone.is-reached')).toHaveCount(0);
 });
 
-/**
- * REGRESSION for a bug this spec found: the correlation readout was recomputed
- * at paint time from `state.attackState.timingProfile`, which `attackIteration`
- * clears the instant a coefficient falls. The panel therefore reported
- * "Noise floor only" alongside "confidence = 0.999", and the "Signal present"
- * headline was unreachable on the very path where the signal exists.
- */
-test('exhibit 3 — regression: the correlation readout never contradicts its own confidence', async ({
-  page,
-}) => {
+/** Preserve the latest model decision even after its sample bucket is cleared. */
+test('exhibit 3 — a model signal always has samples behind its decision', async ({ page }) => {
   test.slow();
   await page.goto('.');
   await page.locator('[data-action="speed-1"]').click();
   await page.locator('[data-action="mode-vulnerable"]').click();
   await page.getByRole('button', { name: 'Launch KyberSlash attack' }).click();
 
-  let sawSignal = false;
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    const text = await textOf(page.locator('.analysis-box'));
-    const confidence = Number(text.match(/confidence = ([\d.]+)/)![1]);
-    const present = text.includes('Signal present');
-    // A high-confidence reading may never be labelled the noise floor.
-    expect(confidence < 0.9 || present, `contradiction: ${text}`).toBe(true);
-    if (present) sawSignal = true;
-    if ((await page.locator('#exhibit-3').getAttribute('aria-busy')) === 'false') break;
-  }
-  expect(sawSignal, 'the vulnerable path never reported a detectable signal').toBe(true);
+  await expect(page.locator('.analysis-box strong')).toHaveText('Signal present in the model', { timeout: 30_000 });
+  const readout = await textOf(page.locator('.analysis-box'));
+  expect(readout).toMatch(/Samples in this decision: [1-9]/);
+  expect(readout).not.toMatch(/confidence =|estimated queries needed =/);
+});
+
+test('teaching scope — model controls separate samples from release assurance', async ({ page }) => {
+  await page.goto('.');
+  await expect(page.locator('.cl-hero-desc')).toContainText('reduced 768-coefficient teaching secret');
+  await expect(page.locator('.analysis-box strong')).toHaveText('Waiting for model samples');
+  await page.getByRole('button', { name: 'Patched path', exact: true }).click();
+  await expect(page.locator('.analysis-box strong')).toHaveText('Waiting for model samples');
+  await expect(page.locator('.analysis-box')).toContainText('no confidence level or query requirement for real hardware');
+  const patch = page.getByRole('region', { name: 'How the Barrett-reduction model removes the divide' });
+  await expect(patch).toContainText('Release review must inspect and test the compiled implementation');
+  await expect(page.locator('#exhibit-3')).toHaveAttribute('aria-busy', 'false');
+  const scan = await new AxeBuilder({ page })
+    .include('.barrett')
+    .include('.analysis-box')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 // ------------------------------------------- Per-target retargeting (README)

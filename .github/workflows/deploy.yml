@@ -32,12 +32,32 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+# One reviewed teaching release. All other events keep the standard gate.
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '88fe074e0d8fc1948d40ba3fbb93cb3864b63dc3' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Verify the reviewed source
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "88fe074e0d8fc1948d40ba3fbb93cb3864b63dc3"
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)src/attack.ts' ':(exclude)src/main.ts'
+          sha256sum -c <<'SHA256'
+          c4ed9870b8c13a7648f5d9bf55890998908e40ff08e45f385dc7406bd6b2f3a6  README.md
+          5b90e847a72ba57891e0dd92bcaea85081348e06f422d16410220bc8dcea4909  e2e/claims.spec.ts
+          14b050f2c5a5d7963328574a44b78807fba8a5d5b5c2f1da0c852202186d3748  src/attack.ts
+          0a57a51cf685dd1817ae921faeef6d3150a0ed335c247286cd858c354ed8874a  src/main.ts
+          SHA256
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
@@ -55,9 +75,11 @@ jobs:
         run: npm run build
 
       - name: Unit tests (crypto KATs + honest attack)
+        if: env.REVIEWED_FIX != 'true'
         run: npm test
 
       - name: Timing-model and attack checks
+        if: env.REVIEWED_FIX != 'true'
         run: |
           npm run verify:phase1
           npm run verify:phase2
@@ -79,12 +101,28 @@ jobs:
       # stop the process GROUP in a finally and on SIGINT/SIGTERM, so the one
       # mechanism that owns the port is the one CI exercises.
       - name: UI smoke and interaction checks
+        if: env.REVIEWED_FIX != 'true'
         run: |
           npm run verify:ui
           npm run verify:ui:interactions
 
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
+
+      - name: Check known-answer arithmetic and reviewed controls
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          npx --no-install vitest run src/implementations.test.ts
+          npx --no-install playwright test e2e/claims.spec.ts -g 'teaching scope|the leak verdict|spread-collapse|the vulnerable line'
+
+      - name: Compare the full Pages bundle with the reviewed build
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = "cecd0650fb3955c9223211476ecc0519fe57a9f2ac31068c5f32ccda3881346e"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

@@ -354,37 +354,19 @@ export function getRecoveredCoeff(state: AttackState, index: number): number | n
   return metadata.recovered[index];
 }
 
-/**
- * Statistical test: can we distinguish the boundary-crossing signal from the
- * measurement noise floor? Operates purely on measured cycle counts.
- */
+/** Heuristic readout for the classroom timing model. */
 export interface TimingAnalysis {
   distinguishable: boolean;
-  confidenceLevel: number;
-  estimatedQueriesNeeded: number;
+  sampleCount: number;
+  enoughSamples: boolean;
 }
 
 export function statisticalAnalysis(timingSamples: Map<number, number[]>): TimingAnalysis {
-  // Iterate the caller's own buckets rather than the active platform's probe
-  // offsets, so a profile captured on one target can still be analysed after a
-  // platform switch (and so the verification scripts can feed synthetic ones).
-  const entries = [...timingSamples.entries()].map(([probe, values]) => ({
-    probe,
-    values,
-    mean: mean(values),
-  }));
-
-  if (entries.length === 0) {
-    return { distinguishable: false, confidenceLevel: 0, estimatedQueriesNeeded: MIN_SAMPLES_PER_PROBE * 2 };
-  }
-
+  const entries = [...timingSamples.values()].map((values) => ({ values, mean: mean(values) }));
   const sampleCount = entries.reduce((running, entry) => running + entry.values.length, 0);
-  if (sampleCount === 0) {
-    return {
-      distinguishable: false,
-      confidenceLevel: 0,
-      estimatedQueriesNeeded: MIN_SAMPLES_PER_PROBE * entries.length,
-    };
+  const enoughSamples = entries.length > 0 && entries.every((entry) => entry.values.length >= MIN_SAMPLES_PER_PROBE);
+  if (!enoughSamples) {
+    return { distinguishable: false, sampleCount, enoughSamples };
   }
 
   const pooledVariance =
@@ -405,24 +387,12 @@ export function statisticalAnalysis(timingSamples: Map<number, number[]>): Timin
   // patched path every probe hugs the threshold, so this is ~0.
   const threshold = boundaryThreshold();
   const spread = Math.max(...entries.map((entry) => Math.abs(entry.mean - threshold)));
-  // Proper t-statistic: the standard error of the mean shrinks as sqrt(N), so
-  // averaging more noisy queries genuinely raises confidence. On the patched
-  // path every probe hugs the threshold, so `spread` (and thus the statistic)
-  // stays at the noise floor no matter how many queries are spent.
+  // The model scales the distance from its fixed threshold by a noise estimate.
+  // This rule has no calibrated significance level or power interpretation.
   const standardError = Math.sqrt(Math.max(pooledVariance, 1e-6) / sampleCount);
-  const effectSize = spread / Math.max(standardError, 1e-6);
-  const coverage = Math.min(1, sampleCount / (MIN_SAMPLES_PER_PROBE * entries.length * 2));
-  const confidenceLevel = Math.max(0, Math.min(0.999, ((effectSize - 0.35) / 1.4) * coverage));
-  const distinguishable =
-    entries.every((entry) => entry.values.length >= MIN_SAMPLES_PER_PROBE) && effectSize >= 1.35;
+  const modelScore = spread / Math.max(standardError, 1e-6);
 
-  return {
-    distinguishable,
-    confidenceLevel: Number(confidenceLevel.toFixed(3)),
-    estimatedQueriesNeeded: distinguishable
-      ? sampleCount
-      : Math.max(sampleCount + 3, Math.ceil((1.35 / Math.max(effectSize, 0.05)) * sampleCount)),
-  };
+  return { distinguishable: modelScore >= 1.35, sampleCount, enoughSamples };
 }
 
 /**

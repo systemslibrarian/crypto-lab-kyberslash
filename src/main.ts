@@ -259,7 +259,7 @@ const BRIDGES: readonly Bridge[] = [
     next: 'Time to put that leak to work and recover the key in your browser.',
   },
   {
-    proved: '768 coefficients fall to a model that costs nothing to run.',
+    proved: 'The browser experiment uses a reduced teaching secret and modeled timings.',
     next: 'Compare what the field already knew about the failure window.',
   },
   {
@@ -274,7 +274,7 @@ const ATTACK_LOG_LIMIT = 24;
 const TRY_THIS: readonly string[] = [
   'Toggle between <strong>Vulnerable reference C</strong> and <strong>Patched Barrett reduction</strong> below. The single highlighted line is the entire bug — and the entire fix. The vulnerable line divides by <code>q = 3329</code>; the patched line replaces division with multiplication and a shift.',
   'Press <strong>Run 100 measurements</strong>. Watch the verdict bar above turn red. The vulnerable mean drifts; the patched mean stays flat — that timing gap is the secret leaking. Then try <strong>Cortex-M4</strong> in the hero — same story, smaller spread.',
-  'Press <strong>Launch KyberSlash attack</strong>. The 768 cells below light up coefficient by coefficient, and the gold pill confirms the recovered key matches the real one. When it finishes, switch to <strong>Patched path</strong> and launch again — nothing happens, because the leak is gone.',
+  'Press <strong>Launch KyberSlash attack</strong>. The 768 cells below light up coefficient by coefficient, and the gold pill confirms a match with the generated teaching secret. When it finishes, switch to <strong>Patched path</strong> and launch again — nothing happens, because the leak is gone.',
   'Skim the dates. NIST <em>selected</em> Kyber in <strong>July 2022</strong>; the division leak was found and made public in <strong>November&ndash;December 2023</strong>; ML-KEM only became <strong>FIPS 203</strong> in <strong>August 2024</strong>, eight months after the leak was public. Note also what the patch dates say: most libraries were fixed <em>after</em> disclosure, over months. "Standardised" and "safe to deploy on your target" are not the same property.',
   'Read one lesson per scroll. The cards at the bottom point to neighbouring failure modes in the broader Crypto Lab — fault injection, classical timing oracles, padding oracles — so you can see how KyberSlash fits into the wider implementation-bug genealogy.',
 ];
@@ -730,7 +730,7 @@ async function startAttack(): Promise<void> {
       // happened, later mid-coefficient iterations are refilling a bucket that
       // was just cleared, and their `distinguishable = false` says nothing about
       // the signal — only that the samples have not been re-gathered yet.
-      // Painting those would label a confidence of 0.999 "Noise floor only".
+      // Painting those would label the last decision as a fresh sample.
       // Before the first recovery there is nothing better, so track live.
       if (result.bitsRecoveredThisRound > 0 || state.attackState.currentCoefficient === 0) {
         state.attackAnalysis = result.analysis;
@@ -764,7 +764,7 @@ async function startAttack(): Promise<void> {
       );
     }
   } else {
-    pushLog('info', 'Patched run finished — no statistical signal above noise floor');
+    pushLog('info', 'Patched model run finished — no modeled signal detected');
   }
   setStatusMessage(
     state.attackMode === 'vulnerable'
@@ -941,11 +941,11 @@ function renderHero(): string {
           <div class="cl-hero-main">
             <h1 class="cl-hero-title">KyberSlash</h1>
             <p class="cl-hero-sub">ML-KEM (Kyber) · timing side-channel · FIPS 203</p>
-            <p class="cl-hero-desc">Watch a secret-dependent division by q=3329 in Kyber's reference C leak its timing, then flip to the Barrett-reduction fix and run a live in-browser attack that recovers all 768 coefficients of an ML-KEM-768 secret key.</p>
+            <p class="cl-hero-desc">Watch a secret-dependent division by q=3329 in Kyber's reference C leak its timing, then flip to the Barrett-reduction fix and run a browser simulation using a reduced 768-coefficient teaching secret modeled on ML-KEM-768.</p>
           </div>
           <aside class="cl-hero-why" aria-label="Why it matters">
             <span class="cl-hero-why-label">WHY IT MATTERS</span>
-            <p class="cl-hero-why-text">ML-KEM is the post-quantum KEM replacing RSA in TLS. Its reference code passed years of review, yet one variable-latency division on a $35 Raspberry Pi leaked the whole key — proof that standardization is not constant-time safety.</p>
+            <p class="cl-hero-why-text">A published Kyber implementation leaked timing information on a Raspberry Pi. ML-KEM standardization specifies the algorithm. Each implementation still needs its own timing and platform review.</p>
           </aside>
         </header>
         <div class="hero-cta" role="group" aria-label="Auto-tour controls">
@@ -995,11 +995,11 @@ function renderBarrettIntuition(): string {
   const [, highProbe] = activeProbes();
   const dividend = kyberSlash1Dividend(highProbe);
   return `
-    <section class="barrett" aria-label="Why the Barrett-reduction fix is constant-time">
+    <section class="barrett" aria-label="How the Barrett-reduction model removes the divide">
       <header class="barrett-head">
         <span class="barrett-eyebrow">The fix, in 30 seconds</span>
-        <h3>Why multiply-then-shift can&rsquo;t leak</h3>
-        <p class="barrett-lead">${glossTerm('Barrett reduction', 'replacing a divide-by-constant with a precomputed multiply and a bit shift')} computes the exact same result as <code>floor(x / 3329)</code> — but by <em>multiplying</em> by the precomputed constant <code>floor(2<sup>32</sup>/3329) + 1 = ${formatInteger(BARRETT_INV_Q)}</code> and shifting right by 32. On a CPU, <code>mul</code> and <code>shift</code> take the <strong>same number of cycles no matter what the data is</strong>; only the division varies with the operand — and on this target that division is <code>${escapeHtml(profile.divisionOp)}</code>. Remove the division and you remove the leak.</p>
+        <h3>What replacing the divide changes</h3>
+        <p class="barrett-lead">${glossTerm('Barrett reduction', 'replacing a divide-by-constant with a precomputed multiply and a bit shift')} computes the exact same result as <code>floor(x / 3329)</code> — but by <em>multiplying</em> by the precomputed constant <code>floor(2<sup>32</sup>/3329) + 1 = ${formatInteger(BARRETT_INV_Q)}</code> and shifting right by 32. The patched classroom model assigns a fixed cost to <code>mul</code> and <code>shift</code>; only the division varies with the operand — and on this target that division is <code>${escapeHtml(profile.divisionOp)}</code>. Remove the division and you remove the leak.</p>
       </header>
       <div class="barrett-compare">
         <article class="barrett-col barrett-col--danger">
@@ -1010,11 +1010,11 @@ function renderBarrettIntuition(): string {
         <article class="barrett-col barrett-col--safe">
           <h4>Patched · multiply + shift</h4>
           <code class="barrett-instr">t = ((2&middot;w + 1664) <span class="cool">&times; ${formatInteger(BARRETT_INV_Q)}) &gt;&gt; 32</span></code>
-          <p class="barrett-note"><span class="barrett-tag barrett-tag--safe">fixed-latency</span> mul and shift ignore the numerator&rsquo;s magnitude — same cycles every time.</p>
+          <p class="barrett-note"><span class="barrett-tag barrett-tag--safe">modeled fixed cost</span> The model assigns the same cost across numerators.</p>
         </article>
       </div>
       ${renderFlatCostBands(dividend)}
-      <p class="barrett-flatline">Same numerator, same number line — but now every band collapses to one fixed cost. Where the numerator lands no longer changes the clock. That is what &ldquo;constant-time&rdquo; means, made mechanical.</p>
+      <p class="barrett-flatline">The model collapses every band to a single cost. The arithmetic check confirms equivalence on the supported inputs. Release review must inspect and test the compiled implementation on its target.</p>
       <p class="barrett-flatline">What pq-crystals actually shipped is this shape with a smaller constant: <code>t &lt;&lt;= 1; t += 1665; t *= 80635; t &gt;&gt;= 28;</code> where <code>80635 = floor(2<sup>28</sup>/3329)</code>. The 32-bit constant above is the variant this lab computes with. Both agree with <code>floor(x / 3329)</code> on every numerator <code>poly_tomsg</code> can produce — checked exhaustively over all 3,329 coefficient values.</p>
     </section>`;
 }
@@ -1226,7 +1226,7 @@ function renderFlatCostBands(markerDividend: number): string {
           <span class="band-marker-tag">numerator ${formatInteger(markerDividend)} → ${flat} cyc (fixed)</span>
         </div>
       </div>
-      <p class="bands-source"><span class="bands-source-label">Illustrative</span> the paper does not benchmark the patched routine, so the exact constant here is invented. What is <em>not</em> invented is that it is a single number the operand cannot move — multiply and shift are fixed-latency instructions on both targets.</p>
+      <p class="bands-source"><span class="bands-source-label">Illustrative</span> the paper does not benchmark the patched routine, so the exact constant here is invented. Zero spread is intentional in this model. Other instructions, paths, compiler choices and hardware effects require separate evidence.</p>
     </figure>`;
 }
 
@@ -1285,38 +1285,35 @@ function renderWhyDivisionLeaks(): string {
 function renderOscilloscope(): string {
   const vulnerableStats = measurementSummary(state.vulnerableSamples);
   const patchedStats = measurementSummary(state.patchedSamples);
-  const vulnerableVariance =
+  const vulnerableRange =
     state.vulnerableSamples.length > 1
       ? Math.max(...state.vulnerableSamples) - Math.min(...state.vulnerableSamples)
       : 0;
-  const patchedVariance =
+  const patchedRange =
     state.patchedSamples.length > 1 ? Math.max(...state.patchedSamples) - Math.min(...state.patchedSamples) : 0;
 
   const vulnerableMean = vulnerableStats.value;
   const patchedMean = patchedStats.value;
   const deltaCycles = Math.max(0, vulnerableMean - patchedMean);
   const ratio = patchedMean > 0 ? vulnerableMean / patchedMean : 0;
-  // The patched path is constant-time, so its spread collapses to exactly zero.
-  // A swinging vulnerable path against a zero-variance patched path is the
-  // strongest possible signal (an infinite ratio) — not an "edge case". Guard
-  // the divide-by-zero so the verdict fires "leak" instead of reading 0×.
+  // The patched teaching model assigns a fixed cost. Its range is zero.
   const spreadRatio =
-    patchedVariance > 0
-      ? vulnerableVariance / patchedVariance
-      : vulnerableVariance > 0
+    patchedRange > 0
+      ? vulnerableRange / patchedRange
+      : vulnerableRange > 0
         ? Number.POSITIVE_INFINITY
         : 0;
-  const spreadRatioLabel = Number.isFinite(spreadRatio)
+  const spreadRatioLabel = patchedRange > 0
     ? `${formatDecimal(spreadRatio, 1)}× wider`
-    : '∞× wider';
+    : 'Undefined (patched range is zero)';
   const samplesReady = state.vulnerableSamples.length >= 6 && state.patchedSamples.length >= 6;
   const verdictTone = !samplesReady ? 'pending' : spreadRatio >= 4 ? 'leak' : 'edge';
   const verdictHeadline =
     !samplesReady
       ? 'Collect a few measurements to see the contrast.'
       : verdictTone === 'leak'
-        ? 'Leak detected — vulnerable path swings, patched path is flat.'
-        : 'Edge case — collect more samples to widen the gap.';
+        ? 'Modeled contrast — vulnerable costs vary and patched costs are fixed by design.'
+        : 'The current samples show little contrast in the model.';
 
   return `
     <section class="panel exhibit" id="exhibit-2" data-exhibit="2" aria-busy="${state.measuring}">
@@ -1328,15 +1325,15 @@ function renderOscilloscope(): string {
       ${renderWhyDivisionLeaks()}
       <div class="verdict verdict--${verdictTone}" role="status">
         <div class="verdict-row">
-          <span class="verdict-pill" tabindex="0" title="How much wider the vulnerable timing spread is than the patched one. A wide spread means the secret is moving the clock." aria-label="Variance ratio: how much wider the vulnerable timing spread is than the patched one. A wide spread means the secret is moving the clock.">Variance ratio</span>
+          <span class="verdict-pill" tabindex="0" title="Vulnerable max-minus-min divided by patched max-minus-min. A zero denominator makes the ratio undefined." aria-label="Range ratio: how much wider the vulnerable timing spread is than the patched one. A wide spread means the secret is moving the clock.">Range ratio</span>
           <strong>${samplesReady ? spreadRatioLabel : '—'}</strong>
         </div>
         <div class="verdict-row">
-          <span class="verdict-pill" tabindex="0" title="How many more CPU cycles the vulnerable path averages than the patched path. This gap is the leak, in cycles." aria-label="Mean delta: how many more CPU cycles the vulnerable path averages than the patched path. This gap is the leak, in cycles.">Mean delta</span>
+          <span class="verdict-pill" tabindex="0" title="Difference between the two mean costs in this model. The difference also includes baseline costs." aria-label="Mean delta: how many more CPU cycles the vulnerable path averages than the patched path. This gap is the leak, in cycles.">Mean delta</span>
           <strong>${formatInteger(deltaCycles)} cycles</strong>
         </div>
         <div class="verdict-row">
-          <span class="verdict-pill" tabindex="0" title="The vulnerable mean divided by the patched mean. Above 1.0 means the vulnerable path is consistently slower." aria-label="Mean ratio: the vulnerable mean divided by the patched mean. Above 1.0 means the vulnerable path is consistently slower.">Mean ratio</span>
+          <span class="verdict-pill" tabindex="0" title="The vulnerable mean divided by the patched mean. Above 1.0 means the vulnerable path has a larger mean in this model." aria-label="Mean ratio: the vulnerable mean divided by the patched mean. Above 1.0 means the vulnerable path has a larger mean in this model.">Mean ratio</span>
           <strong>${samplesReady ? `${formatDecimal(ratio, 2)}×` : '—'}</strong>
         </div>
         <p class="verdict-headline">${verdictHeadline}</p>
@@ -1356,7 +1353,7 @@ function renderOscilloscope(): string {
           <ul class="trace-list">${latestMeasurements(state.vulnerableSamples)}</ul>
           <footer>
             <span>Mean: ${formatInteger(vulnerableStats.value)} cycles</span>
-            <span>Variance span: ${formatInteger(vulnerableVariance)} cycles</span>
+            <span>Range (max − min): ${formatInteger(vulnerableRange)} cycles</span>
           </footer>
         </article>
         <article class="trace-card trace-card--safe">
@@ -1368,14 +1365,14 @@ function renderOscilloscope(): string {
           <ul class="trace-list">${latestMeasurements(state.patchedSamples)}</ul>
           <footer>
             <span>Mean: ${formatInteger(patchedStats.value)} cycles</span>
-            <span>Variance span: ${formatInteger(patchedVariance)} cycles</span>
+            <span>Range (max − min): ${formatInteger(patchedRange)} cycles</span>
           </footer>
         </article>
       </div>
       ${renderFlipOverlay()}
       ${
         state.showDistribution
-          ? `<div class="distribution-card"><div class="histogram">${createHistogram()}</div><p class="distribution-caption">Red bars stay wide because secret-dependent division timing moves with the operand. Green bars collapse into a flat cluster because Barrett reduction keeps the path constant-time.</p></div>`
+          ? `<div class="distribution-card"><div class="histogram">${createHistogram()}</div><p class="distribution-caption">Red bars stay wide because secret-dependent division timing moves with the operand. Green bars cluster because the patched model assigns one cost. This is a teaching control.</p></div>`
           : ''
       }
     </section>`;
@@ -1538,7 +1535,7 @@ function renderRecoveryGrid(): string {
   const accuracyPct = assessable > 0 ? (matches / assessable) * 100 : 0;
   let banner = '';
   if (state.attackMode === 'patched') {
-    banner = `<span class="match-pill match-pill--neutral">Patched path · zero coefficients leaked</span>`;
+    banner = `<span class="match-pill match-pill--neutral">Patched model · zero coefficients recovered in this run</span>`;
   } else if (complete && matches === total) {
     banner = `<span class="match-pill match-pill--total">Recovered key matches secret · ${matches} / ${total} (100%)</span>`;
   } else if (complete) {
@@ -1556,7 +1553,7 @@ function renderRecoveryGrid(): string {
         </div>
         ${banner}
       </header>
-      <div class="recovery-grid" role="list" tabindex="0" aria-label="ML-KEM-768 secret key coefficients">
+      <div class="recovery-grid" role="list" tabindex="0" aria-label="Reduced teaching secret coefficients">
         ${cells.join('')}
       </div>
       <p class="recovery-legend" aria-hidden="true">
@@ -1607,11 +1604,16 @@ function renderAttackTraceInner(): string {
 
 function renderAnalysisBoxInner(): string {
   const analysis = state.attackAnalysis ?? statisticalAnalysis(state.attackState.timingProfile);
+  const verdict = analysis.distinguishable
+    ? 'Signal present in the model'
+    : analysis.enoughSamples
+      ? 'No signal detected in this modeled run'
+      : 'Waiting for model samples';
   return `
-            <p>Timing correlation test</p>
-            <strong>${analysis.distinguishable ? 'Signal present' : 'Noise floor only'}</strong>
-            <span>confidence = ${formatDecimal(analysis.confidenceLevel, 3)}</span>
-            <span>estimated queries needed = ${formatInteger(analysis.estimatedQueriesNeeded)}</span>`;
+            <p>Model signal check</p>
+            <strong>${verdict}</strong>
+            <span>Samples in this decision: ${formatInteger(analysis.sampleCount)}</span>
+            <span>The heuristic threshold is illustrative. It gives no confidence level or query requirement for real hardware.</span>`;
 }
 
 function renderAttackLogInner(): string {
@@ -1624,7 +1626,7 @@ function renderAttackLogInner(): string {
               state.attackLog.length === 0
                 ? `<p class="attack-log-empty">${
                     state.attackMode === 'patched'
-                      ? 'Patched path produces no recoveries. Launch a run to confirm the noise floor.'
+                      ? 'The patched model assigns one fixed cost. This setup does not measure a target binary.'
                       : 'Launch the attack to begin collecting distinguishable traces.'
                   }</p>`
                 : `<ol class="attack-log-list">
@@ -1657,8 +1659,8 @@ function renderAttack(): string {
       <div class="attack-summary">
         <div>
           <p class="mini-label">Attack variant</p>
-          <strong>KyberSlash1 (poly_tomsg), modeled against ML-KEM-768</strong>
-          <p class="attack-subtitle">This browser demo uses a deterministic timing model rather than real JavaScript timing. The attacker submits crafted ciphertexts, measures the modelled ${glossTerm('poly_tomsg', 'the decryption step that turns a polynomial back into the message bits')} division cost, and infers each secret coefficient from which side of <code>${escapeHtml(getPlatformProfile(state.platform).divisionOp)}</code>&rsquo;s cost step the timing lands on — the secret is never read directly, it emerges statistically from the noisy cycle counts.</p>
+          <strong>KyberSlash1 (poly_tomsg), reduced ML-KEM-768 teaching model</strong>
+          <p class="attack-subtitle">This browser demo uses a deterministic timing model rather than real JavaScript timing. The attacker submits crafted ciphertexts, measures the modelled ${glossTerm('poly_tomsg', 'the decryption step that turns a polynomial back into the message bits')} division cost, and infers each secret coefficient from which side of <code>${escapeHtml(getPlatformProfile(state.platform).divisionOp)}</code>&rsquo;s cost step the timing lands on — the secret is never read directly, the model infers it from the noisy cycle counts.</p>
           <p class="attack-fieldnote">Field result: in the original work a real Kyber512 key fell on a Raspberry Pi 2 (Cortex-A7) within 2–4 hours in 10 of 10 experiments, with the demo budgeted to give up after 7&middot;2<sup>18</sup> = 1,835,008 decapsulations (KyberSlash, TCHES 2025(2), Table 1 and §5.2).</p>
         </div>
         <div class="attack-mode-toggle">
@@ -1677,7 +1679,7 @@ function renderAttack(): string {
       ${renderRecoveryGrid()}
       <div class="attack-layout">
         <div class="attack-card">
-          <p class="attack-line"><span>Target:</span><strong>ML-KEM-768 secret key, 768 coefficients</strong></p>
+          <p class="attack-line"><span>Target:</span><strong>768-coefficient reduced teaching secret modeled on ML-KEM-768</strong></p>
           <p class="attack-line"><span>Implementation:</span><strong>${displayedMode}</strong></p>
           <p class="attack-line"><span>Target platform:</span><strong>Simulated ${escapeHtml(PLATFORM_LABELS[state.platform])}</strong></p>
           <div class="meter-stack">${renderMeterStackInner()}</div>
@@ -2020,7 +2022,7 @@ app.addEventListener('click', (event) => {
       }
       state.attackSecret = generateSecretKey();
       resetAttack(state.attackMode);
-      setStatusMessage('Generated a new ML-KEM-768 secret key. Attack state reset.');
+      setStatusMessage('Generated a new teaching secret. The run has been reset.');
       render('regenerate-key');
       break;
     case 'set-platform-a7':

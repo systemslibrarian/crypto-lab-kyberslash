@@ -165,8 +165,14 @@ await page.waitForFunction(() => {
 }, { timeout: 30000 });
 ok('patched run shows neutral banner', await page.locator('.match-pill--neutral').count() === 1);
 ok('patched run leaks zero coefficients', await page.locator('.recovery-grid .recovery-cell--pos, .recovery-grid .recovery-cell--neg').count() === 0);
-const bitsText = await page.locator('.meter-block:nth-of-type(2) small').innerText().catch(() => '');
-ok('patched recovered-bits stays 0', /^0\s*\//.test(bitsText.trim()), bitsText.trim());
+// `.first()`: that block carries a second <small> explaining why the count is
+// in coefficients rather than bits, and a multi-match locator throws.
+const recoveredText = await page
+  .locator('.meter-block:nth-of-type(2) small')
+  .first()
+  .innerText()
+  .catch(() => '');
+ok('patched coefficients-recovered stays 0', /^0\s*\//.test(recoveredText.trim()), recoveredText.trim());
 
 // --- Stop mid-run (vulnerable, slow) ---
 await page.locator('[data-action="mode-vulnerable"]').click();

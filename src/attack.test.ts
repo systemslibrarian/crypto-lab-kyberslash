@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   activeProbes,
   attackIteration,
+  collapseCoefficient,
   createAttackState,
+  generateSecretKey,
   getRecoveredCoeff,
   oracleQueryTime,
   recoveredKeyFromState,
@@ -216,5 +218,34 @@ describe('honest key recovery driven by measured timing', () => {
       expect(result.matches, platform).toBe(true);
     }
     setActivePlatform('cortex-a7');
+  });
+});
+
+describe('the reduced teaching secret is three-valued', () => {
+  // The lab draws CBD_2 — eta1 = 2, so a real ML-KEM-768 coefficient lies in
+  // -2..+2 — and then collapses the SIGN, so the shipped secret takes exactly
+  // three values. That is what makes two adjacent probes enough, and it is why
+  // the recovery meter counts coefficients rather than bits: at three values a
+  // coefficient carries about 1.58 bits, so 768 of them are about 1,213, and
+  // the old "2 bits each" figure claimed 1,536. The range must not widen
+  // without the page's disclosure changing with it.
+  it('generateSecretKey only ever yields -1, 0 or +1, across 768 coefficients', () => {
+    const seen = new Set<number>();
+    for (let run = 0; run < 12; run += 1) {
+      const { coeffs } = generateSecretKey();
+      expect(coeffs.length).toBe(768);
+      for (const c of coeffs) seen.add(c);
+    }
+    expect([...seen].sort((a, b) => a - b)).toEqual([-1, 0, 1]);
+  });
+
+  it('collapses the whole CBD_2 range onto those three values', () => {
+    // -2 and +2 are reachable from CBD_2 and must land on -1 and +1 rather
+    // than being dropped or flattened to zero.
+    expect(collapseCoefficient(-2)).toBe(-1);
+    expect(collapseCoefficient(-1)).toBe(-1);
+    expect(collapseCoefficient(0)).toBe(0);
+    expect(collapseCoefficient(1)).toBe(1);
+    expect(collapseCoefficient(2)).toBe(1);
   });
 });

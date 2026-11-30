@@ -200,11 +200,16 @@ test('exhibit 3 — the vulnerable run recovers all 768 coefficients and verifie
   expect(neg).toBeGreaterThan(0);
   expect(zero).toBeGreaterThan(0);
 
-  // Meters: two bits per coefficient, and the run stayed inside its budget.
+  // Meters: the recovery meter counts COEFFICIENTS, because the reduced secret
+  // is three-valued — 2 bits apiece would claim 1,536 bits for about 1,213 —
+  // and the run stayed inside its budget.
   const meters = await allTextOf(page.locator('.meter-block'));
-  const bits = meters.find((m) => m.includes('Bits recovered'))!.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!;
-  expect(Number(bits[1])).toBe(Number(bits[2]));
-  expect(Number(bits[2])).toBe(2 * total);
+  const recovered = meters.find((m) => m.includes('Coefficients recovered'))!;
+  const counts = recovered.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!;
+  expect(Number(counts[1])).toBe(Number(counts[2]));
+  expect(Number(counts[2])).toBe(total);
+  expect(recovered).toContain('about 1,213 bits, not 1,536');
+  expect(meters.join(' ')).not.toContain('Bits recovered');
   const queries = meters.find((m) => m.includes('Queries sent'))!.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!;
   expect(Number(queries[1])).toBeLessThanOrEqual(Number(queries[2]));
   expect(Number(queries[1])).toBeGreaterThan(0);
@@ -235,11 +240,11 @@ test('exhibit 3 — the patched run is the failure path: nothing leaks, and it s
   await expect(page.locator('.recovery-grid .recovery-cell--pos')).toHaveCount(0);
   await expect(page.locator('.recovery-grid .recovery-cell--neg')).toHaveCount(0);
 
-  // Bits recovered is zero while the query budget was actually spent — i.e.
-  // the attack ran and failed, rather than never running.
+  // Nothing recovered while the query budget was actually spent — i.e. the
+  // attack ran and failed, rather than never running.
   const meters = await allTextOf(page.locator('.meter-block'));
-  const bits = meters.find((m) => m.includes('Bits recovered'))!.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!;
-  expect(Number(bits[1])).toBe(0);
+  const counts = meters.find((m) => m.includes('Coefficients recovered'))!.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!;
+  expect(Number(counts[1])).toBe(0);
   const queries = meters.find((m) => m.includes('Queries sent'))!.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!;
   expect(Number(queries[1])).toBe(Number(queries[2]));
 

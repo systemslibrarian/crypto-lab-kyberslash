@@ -1580,7 +1580,8 @@ function renderMilestoneStripInner(): string {
 
 function renderMeterStackInner(): string {
   const progress = (state.attackState.queries / ATTACK_QUERY_BUDGET) * 100;
-  const recoveredProgress = (state.attackState.recoveredBits / state.attackState.totalBits) * 100;
+  const recoveredProgress =
+    (state.attackState.currentCoefficient / state.attackSecret.coeffs.length) * 100;
   return `
           <div class="meter-block">
             <p class="meter-label">Queries sent</p>
@@ -1588,9 +1589,10 @@ function renderMeterStackInner(): string {
             <small>${formatInteger(state.attackState.queries)} / ${formatInteger(ATTACK_QUERY_BUDGET)}</small>
           </div>
           <div class="meter-block">
-            <p class="meter-label">Bits recovered</p>
+            <p class="meter-label">Coefficients recovered</p>
             <div class="meter meter--gold" aria-hidden="true"><span style="width:${recoveredProgress}%"></span></div>
-            <small>${formatInteger(state.attackState.recoveredBits)} / ${formatInteger(state.attackState.totalBits)}</small>
+            <small>${formatInteger(state.attackState.currentCoefficient)} / ${formatInteger(state.attackSecret.coeffs.length)}</small>
+            <small>Counted in coefficients, because this reduced secret takes three values and 2 bits each would overstate it: 768 three-valued coefficients carry about 1,213 bits, not 1,536.</small>
           </div>
           <div class="meter-block">
             <p class="meter-label">Simulated elapsed time</p>

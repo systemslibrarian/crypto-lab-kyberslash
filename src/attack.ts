@@ -121,7 +121,13 @@ function initializeAttackState(state: AttackState): AttackState {
   return state;
 }
 
-function collapseCoefficient(value: number): -1 | 0 | 1 {
+/**
+ * Sign-collapse of a CBD_2 sample onto the three values this lab resolves.
+ * Exported so a test can pin that range: the shipped secret must stay
+ * three-valued, because that is what two adjacent probes can separate and
+ * what the recovery meter's coefficient count is measured against.
+ */
+export function collapseCoefficient(value: number): -1 | 0 | 1 {
   if (value > 0) {
     return 1;
   }

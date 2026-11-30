@@ -66,6 +66,21 @@ const KYBER_Q = 3329;
 const MIN_SAMPLES_PER_PROBE = 12;
 
 /**
+ * Decapsulations per minute used to turn a query count into a wall-clock
+ * figure. It is the paper's Cortex-M4 end-to-end rate: 6,144 decapsulations in
+ * about four minutes (§6.2.1), i.e. roughly 1,500 a minute, and the paper notes
+ * that only 33 seconds of that is decapsulation — the rest is serial transfer.
+ *
+ * Two limits that the UI states on screen rather than hiding here. It is ONE
+ * fixed rate: it does not move when you switch the simulated target. And it is
+ * not a prediction of how long a real attack takes — this lab's reduced
+ * teaching secret needs a few thousand queries, while the paper's Raspberry Pi 2
+ * KyberSlash1 demo ran for 2 to 4 hours against a budget of 1,835,008
+ * decapsulations (Table 1, §5.2).
+ */
+export const MODELLED_DECAPS_PER_MINUTE = 1500;
+
+/**
  * The two attacker-chosen ciphertext offsets that straddle the active target's
  * biggest in-range cost step. Platform-derived, so switching targets moves the
  * probes to that target's real threshold rather than a hardcoded one.
@@ -480,7 +495,8 @@ export async function runAttack(
   finalState: AttackState;
   recoveredKey: SecretKey | null;
   matches: boolean;
-  elapsedSimulatedTime: number;
+  /** Query count converted at {@link MODELLED_DECAPS_PER_MINUTE}. */
+  elapsedSimulatedMinutes: number;
 }> {
   const state = createAttackState(secretKey);
 
@@ -517,6 +533,6 @@ export async function runAttack(
     finalState: state,
     recoveredKey,
     matches,
-    elapsedSimulatedTime: Number((state.queries * (1 / 1500)).toFixed(2)),
+    elapsedSimulatedMinutes: Number((state.queries / MODELLED_DECAPS_PER_MINUTE).toFixed(2)),
   };
 }

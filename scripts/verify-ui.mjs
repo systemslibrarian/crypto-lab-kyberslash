@@ -4,7 +4,6 @@
 // Requires playwright + chromium (npx playwright install chromium).
 import { chromium } from 'playwright';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,7 +35,13 @@ async function reachable(u) {
 }
 
 async function startOwnServer() {
-  if (!existsSync(join(REPO_ROOT, 'dist', 'index.html'))) {
+  // Build EVERY time, not only when dist/ is missing. The old condition made
+  // this harness silently smoke-test whatever bundle happened to be lying in
+  // dist/: a source change could be asserted against the previous build and
+  // report a pass it had not earned. CI never saw it because its build step
+  // runs first, so the stale-bundle pass only ever appeared locally -- which is
+  // exactly where a correction gets checked before it is pushed.
+  {
     const built = spawnSync('npm', ['run', 'build'], { cwd: REPO_ROOT, encoding: 'utf8' });
     if (built.status !== 0) {
       console.error('FAIL: could not build before starting the preview server');
@@ -152,7 +157,15 @@ ok('verified field-note rendered', await page.locator('.attack-fieldnote').count
 await page.locator('[data-action="run-hundred"]').click();
 await page.waitForSelector('.verdict--leak', { timeout: 15000 });
 const verdictText = (await page.locator('.verdict-headline').innerText()).trim();
-ok('oscilloscope reports a leak', /leak/i.test(verdictText), verdictText);
+// The headline deliberately no longer claims a measured leak: 0913395 reworded
+// it to report modelled contrast, because that is all this teaching model
+// produces. `.verdict--leak` above is the page's own tone classification; this
+// asserts the sentence printed with it, which is the part a student reads.
+ok(
+  'oscilloscope reports the modeled contrast',
+  /modeled contrast/i.test(verdictText) && /fixed by design/i.test(verdictText),
+  verdictText,
+);
 
 // 5. Flip overlay works (data-flip flips to patched)
 await page.locator('[data-action="flip-after"]').click();

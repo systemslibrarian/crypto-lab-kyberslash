@@ -281,6 +281,38 @@ test('teaching scope — model controls separate samples from release assurance'
   expect(scan.violations).toEqual([]);
 });
 
+test('exhibit 3 — the simulated clock names the rate it assumes, and applies it', async ({ page }) => {
+  // The readout used to divide the query count by a bare 1500 and print the
+  // result as "minutes" with no stated basis, while the field note a few lines
+  // above reports the paper's measured 2-4 hours. Both halves now have to be
+  // on screen: where the rate comes from, and what it is not.
+  await page.goto('.');
+  const clock = page.locator('.meter-block', { hasText: 'Simulated elapsed time' });
+  await expect(clock).toContainText('at an assumed 1,500 decapsulations per minute');
+  await expect(clock).toContainText('6,144 decapsulations in about four minutes');
+  await expect(clock).toContainText('\u00a76.2.1');
+  await expect(clock).toContainText('does not change with the selected target');
+  await expect(clock).toContainText('not a prediction of real attack time');
+
+  // And the figure is that rate applied to this run's queries, not a free number.
+  await page.locator('[data-action="speed-16"]').click();
+  await page.getByRole('button', { name: 'Launch KyberSlash attack' }).click();
+  const stop = page.locator('[data-action="stop-attack"]');
+  await expect(stop).toBeEnabled();
+  await stop.click();
+  await expect(page.locator('#exhibit-3')).toHaveAttribute('aria-busy', 'false', { timeout: 120_000 });
+
+  const meters = await allTextOf(page.locator('.meter-block'));
+  const queries = Number(
+    meters.find((m) => m.includes('Queries sent'))!.replace(/,/g, '').match(/(\d+) \/ (\d+)/)![1],
+  );
+  expect(queries).toBeGreaterThan(0);
+  const minutes = Number(
+    meters.find((m) => m.includes('Simulated elapsed time'))!.replace(/,/g, '').match(/([\d.]+) minutes/)![1],
+  );
+  expect(minutes).toBe(Math.round((queries / 1500) * 10) / 10);
+});
+
 // ------------------------------------------- Per-target retargeting (README)
 
 /** Every cost step the mechanism panel lists, as {numerator, jump, coefficient}. */

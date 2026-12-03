@@ -42,6 +42,8 @@ Step through a side-by-side oscilloscope where the vulnerable trace swings with 
 - Patching was not a single tidy pre-disclosure event. The pq-crystals reference code was fixed for KyberSlash1 on 1 December 2023, two weeks before Bernstein announced the issue publicly on 15 December; KyberSlash2 was reported and patched on 30 December, the day it became public. Everything downstream landed afterwards, in the open: cloudflare/circl 1 January 2024, liboqs 8 January, PQClean 25 January, pqm4 23 February, kyberlib 12 May, PQClean's aarch64 backend 19 September. Two libraries still carried a secret-dependent division as of the project's August 2025 survey.
 - The broader lesson is the one this lab emphasizes: standardization does not remove the need for independent side-channel review on each deployment target.
 
+Use the [compiled-code evidence worksheet](public/compiler-evidence-worksheet.md) to record build provenance and distinguish arithmetic, emitted-code, and timing evidence.
+
 ## How to Run Locally
 
 ```bash

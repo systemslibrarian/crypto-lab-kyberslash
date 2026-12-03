@@ -987,9 +987,8 @@ function renderCodeLines(lines: readonly CodeLine[]): string {
  * 30-second Barrett-reduction intuition: floor(x/q) computed as
  * (x * (floor(2^32/q) + 1)) >> 32 swaps the one data-dependent operation (the
  * division — a hardware `udiv` on Cortex-M4, a call to the `__divsi3` software
- * routine on the paper's Cortex-A7 build) for two fixed-latency instructions
- * (mul, shift). Shows a side-by-side instruction contrast and the same
- * latency-band graphic going flat, so "constant-time" stops being a slogan.
+ * routine on the paper's Cortex-A7 build) for multiplication and shifting.
+ * The flat comparison shows assigned costs in the browser model.
  */
 function renderBarrettIntuition(): string {
   const profile = getPlatformProfile(state.platform);
@@ -1000,7 +999,7 @@ function renderBarrettIntuition(): string {
       <header class="barrett-head">
         <span class="barrett-eyebrow">The fix, in 30 seconds</span>
         <h3>What replacing the divide changes</h3>
-        <p class="barrett-lead">${glossTerm('Barrett reduction', 'replacing a divide-by-constant with a precomputed multiply and a bit shift')} computes the exact same result as <code>floor(x / 3329)</code> — but by <em>multiplying</em> by the precomputed constant <code>floor(2<sup>32</sup>/3329) + 1 = ${formatInteger(BARRETT_INV_Q)}</code> and shifting right by 32. The patched classroom model assigns a fixed cost to <code>mul</code> and <code>shift</code>; only the division varies with the operand — and on this target that division is <code>${escapeHtml(profile.divisionOp)}</code>. Remove the division and you remove the leak.</p>
+        <p class="barrett-lead">${glossTerm('Barrett reduction', 'replacing a divide-by-constant with a precomputed multiply and a bit shift')} computes the exact same result as <code>floor(x / 3329)</code> — but by <em>multiplying</em> by the precomputed constant <code>floor(2<sup>32</sup>/3329) + 1 = ${formatInteger(BARRETT_INV_Q)}</code> and shifting right by 32. The patched classroom model assigns a fixed cost to <code>mul</code> and <code>shift</code>; only the division varies with the operand — and on this target that division is <code>${escapeHtml(profile.divisionOp)}</code>. Removing the division removes this modeled source of timing variation.</p>
       </header>
       <div class="barrett-compare">
         <article class="barrett-col barrett-col--danger">
@@ -1015,7 +1014,7 @@ function renderBarrettIntuition(): string {
         </article>
       </div>
       ${renderFlatCostBands(dividend)}
-      <p class="barrett-flatline">The model collapses every band to a single cost. The arithmetic check confirms equivalence on the supported inputs. Release review must inspect and test the compiled implementation on its target.</p>
+      <p class="barrett-flatline">The model collapses every band to a single cost. The arithmetic check confirms equivalence on the supported inputs. Release review must inspect and test the compiled implementation on its target. Use the <a href="${import.meta.env.BASE_URL}compiler-evidence-worksheet.md">compiled-code evidence worksheet</a> to record one build and its limits.</p>
       <p class="barrett-flatline">What pq-crystals actually shipped is this shape with a smaller constant: <code>t &lt;&lt;= 1; t += 1665; t *= 80635; t &gt;&gt;= 28;</code> where <code>80635 = floor(2<sup>28</sup>/3329)</code>. The 32-bit constant above is the variant this lab computes with. Both agree with <code>floor(x / 3329)</code> on every numerator <code>poly_tomsg</code> can produce — checked exhaustively over all 3,329 coefficient values.</p>
     </section>`;
 }
@@ -1032,7 +1031,7 @@ function renderSmokingGun(): string {
         ]
       : [
           'This is the upstream fix verbatim (pq-crystals/kyber commit dda29cc, 1 December 2023): the divide is replaced by a multiply by 80635 = floor(2^28/3329) and a 28-bit shift.',
-          'Multiplication plus shift removes the variable-latency division instruction from the secret path — mul and shift cost the same on every operand.',
+          'The replacement source uses multiplication and shifting. This browser model assigns them one cost. Check the emitted code for the selected build and measure timing on its target before making an assurance claim.',
           `The lab's own JavaScript model uses the equivalent 32-bit constant floor(2^32/3329) + 1 = ${BARRETT_INV_Q}, explained below; both return exactly floor(x / 3329) over the range this line produces.`,
           'Rollout was not instant: the reference code was fixed two weeks before public disclosure, but most downstream libraries were patched in the weeks and months after it (see Exhibit 4).',
         ];

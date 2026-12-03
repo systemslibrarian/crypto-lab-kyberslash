@@ -1537,7 +1537,7 @@ function renderRecoveryGrid(): string {
   if (state.attackMode === 'patched') {
     banner = `<span class="match-pill match-pill--neutral">Patched model · zero coefficients recovered in this run</span>`;
   } else if (complete && matches === total) {
-    banner = `<span class="match-pill match-pill--total">Recovered key matches secret · ${matches} / ${total} (100%)</span>`;
+    banner = `<span class="match-pill match-pill--total">Reduced teaching secret matches · ${matches} / ${total} (100%)</span>`;
   } else if (complete) {
     banner = `<span class="match-pill match-pill--partial">Recovered ${matches} / ${total} (${formatDecimal(accuracyPct, 1)}%)</span>`;
   } else if (assessable > 0) {
@@ -1545,10 +1545,10 @@ function renderRecoveryGrid(): string {
   }
 
   return `
-    <section class="recovery-section" aria-label="Secret key recovery status">
+    <section class="recovery-section" aria-label="Reduced teaching secret status">
       <header class="recovery-header">
         <div>
-          <p class="mini-label">Secret key recovery</p>
+          <p class="mini-label">Reduced teaching secret</p>
           <strong>${recovered} / ${total} coefficients revealed</strong>
         </div>
         ${banner}
@@ -1786,7 +1786,7 @@ function render(focusTarget?: string): void {
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">${escapeHtml(state.statusMessage)}</div>
       <header class="topbar">
         <p class="topbar-label">Educational side-channel lab</p>
-        <strong>ML-KEM-768 — the post-quantum key exchange whose reference code leaked its secret key through division timing.</strong>
+        <strong>This simulation uses a reduced teaching secret modeled on ML-KEM-768. The published attacks studied vulnerable Kyber implementations.</strong>
         <details class="param-disclosure">
           <summary>Kyber parameters (for the curious)</summary>
           <dl class="param-list">

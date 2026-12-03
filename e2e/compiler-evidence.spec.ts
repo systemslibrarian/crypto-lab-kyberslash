@@ -4,6 +4,16 @@ import { expect, test } from '@playwright/test';
 test('patched code distinguishes arithmetic from target timing evidence', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
+  await expect(page.locator('.topbar')).toContainText('reduced teaching secret modeled on ML-KEM-768');
+  await expect(page.getByRole('region', { name: 'Reduced teaching secret status' })).toContainText(
+    '0 / 768 coefficients revealed',
+  );
+  const poster = await request.get(new URL('poster.svg', page.url()).href);
+  expect(poster.ok()).toBe(true);
+  expect(await poster.text()).toContain('flat by design in this model');
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+    'content', /KyberSlash simulation:.*reduced teaching secret/,
+  );
   const exhibit = page.locator('#exhibit-1');
   await exhibit.getByRole('button', { name: 'Patched Barrett reduction' }).press('Enter');
   await expect(exhibit.getByRole('button', { name: 'Patched Barrett reduction' })).toHaveAttribute('aria-pressed', 'true');

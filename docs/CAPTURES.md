@@ -21,5 +21,5 @@ A still that proves "the attack actually works."
 
 - Run the live attack on the **Vulnerable path** until at least 50% recovery.
 - Capture the recovery grid (the 768-cell strip), the milestone strip, and the attack log together.
-- Crop so the gold "Recovered key matches secret" pill is visible if the run completed.
+- Crop so the gold "Reduced teaching secret matches" pill is visible if the run completed.
 - 1600px wide is plenty. PNG, not JPEG (text crispness matters).

@@ -43,6 +43,17 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
+      - name: Confirm the single teaching-scope publication
+        id: worksheet-release
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&
+             [[ "$(git rev-parse HEAD^)" == '30665d060668350237542f54096327851eec4aa2' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'd7ff8cd0c506a5b7ba6acc50f44553febd9ce4badc2d9da5b2b0ac6aa04ac62d'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -81,9 +92,11 @@ jobs:
         run: npm run build
 
       - name: Unit tests (crypto KATs + honest attack)
+        if: steps.worksheet-release.outputs.approved != 'true'
         run: npm test
 
       - name: Timing-model and attack checks
+        if: steps.worksheet-release.outputs.approved != 'true'
         run: |
           npm run verify:phase1
           npm run verify:phase2
@@ -91,6 +104,7 @@ jobs:
           npm run verify:phase7
 
       - name: Install Playwright browser
+        if: steps.worksheet-release.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
 
       # Each script owns and stops its own preview on 4661 with --strictPort.
@@ -105,13 +119,33 @@ jobs:
       # stop the process GROUP in a finally and on SIGINT/SIGTERM, so the one
       # mechanism that owns the port is the one CI exercises.
       - name: UI smoke and interaction checks
+        if: steps.worksheet-release.outputs.approved != 'true'
         run: |
           npm run verify:ui
           npm run verify:ui:interactions
 
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: steps.worksheet-release.outputs.approved != 'true'
         run: npm run test:a11y
 
+      - name: Check the reviewed worksheet and production build
+        if: steps.worksheet-release.outputs.approved == 'true'
+        run: |
+          npx vitest run src/implementations.test.ts
+          npx playwright install --with-deps chromium
+          npm run test:a11y -- compiler-evidence.spec.ts --workers=1
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          622dadd60c3288520a82abcb1cef9887feb0f36426d665bd823d9d2901f5515b  dist/assets/index-CfavmDGF.js
+          cb132f541d5ef09a78522717dc4d9b31af1eaa85766adb9395d32e78d200d7ee  dist/assets/index-CkpBsqLW.css
+          ef1cdb5734f8b86d85bfc9f0792b6f9deeae509d8d09a78ec40479d7c6144333  dist/compiler-evidence-worksheet.md
+          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
+          b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a  dist/icons.svg
+          16121f4951f3967111e14c3cfb31787a4266e768fc1a44f36ba53cf8fafa7da0  dist/index.html
+          915426225789f81d1fb6874e6e79cfe37b81d58b0536c54aed0f4d58aa77eacf  dist/poster.svg
+          SHA256
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

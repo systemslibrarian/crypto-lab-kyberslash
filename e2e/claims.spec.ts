@@ -183,7 +183,7 @@ test('exhibit 3 — the vulnerable run recovers all 768 coefficients and verifie
   const [matched, total] = pillText.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!.slice(1).map(Number);
   expect(matched).toBe(total);
   expect(total).toBe(768);
-  expect(pillText).toContain('Recovered key matches secret');
+  expect(pillText).toContain('Reduced teaching secret matches');
   expect(pillText).toContain('(100%)');
 
   // The header's own count must agree with the pill.

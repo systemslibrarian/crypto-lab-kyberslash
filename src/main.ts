@@ -246,25 +246,25 @@ const EXHIBITS: readonly ExhibitMeta[] = [
 ];
 
 interface Bridge {
-  proved: string;
+  takeaway: string;
   next: string;
 }
 
 const BRIDGES: readonly Bridge[] = [
   {
-    proved: 'One division on a secret-dependent operand becomes the whole story.',
-    next: 'Now measure exactly what that one line costs the attacker.',
+    takeaway: 'On the studied builds, the cost of a division could depend on a secret-derived operand.',
+    next: 'Compare the vulnerable and patched timing models.',
   },
   {
-    proved: 'Variable timing means the secret leaks one cycle at a time.',
-    next: 'Time to put that leak to work and recover the key in your browser.',
+    takeaway: 'The simulated timing difference comes from the division costs assigned by the model. A real timing difference requires controls and investigation before attributing it to a secret.',
+    next: 'The next exhibit uses a reduced teaching secret to illustrate inference from modeled timing.',
   },
   {
-    proved: 'The browser experiment uses a reduced teaching secret and modeled timings.',
+    takeaway: 'The browser experiment uses a reduced teaching secret and modeled timings.',
     next: 'Compare what the field already knew about the failure window.',
   },
   {
-    proved: 'Industry patched in months because the fix is local and small.',
+    takeaway: 'Patch dates varied by implementation. The timeline records the releases in the survey.',
     next: 'So what does any of this mean for a team shipping ML-KEM today?',
   },
 ];
@@ -273,9 +273,9 @@ const MILESTONE_PCT: readonly number[] = [10, 25, 50, 75, 100];
 const ATTACK_LOG_LIMIT = 24;
 
 const TRY_THIS: readonly string[] = [
-  'Toggle between <strong>Vulnerable reference C</strong> and <strong>Patched Barrett reduction</strong> below. The single highlighted line is the entire bug — and the entire fix. The vulnerable line divides by <code>q = 3329</code>; the patched line replaces division with multiplication and a shift.',
-  'Press <strong>Run 100 measurements</strong>. Watch the verdict bar above turn red. The vulnerable mean drifts; the patched mean stays flat — that timing gap is the secret leaking. Then try <strong>Cortex-M4</strong> in the hero — same story, smaller spread.',
-  'Press <strong>Launch KyberSlash attack</strong>. The 768 cells below light up coefficient by coefficient, and the gold pill confirms a match with the generated teaching secret. When it finishes, switch to <strong>Patched path</strong> and launch again — nothing happens, because the leak is gone.',
+  'Toggle between <strong>Vulnerable reference C</strong> and <strong>Patched Barrett reduction</strong> below. The highlighted expression illustrates the division changed by this patch. The vulnerable line divides by <code>q = 3329</code>; the patched line replaces division with multiplication and a shift.',
+  'Press <strong>Run 100 measurements</strong>. Watch the verdict bar above turn red. The vulnerable trace varies with the selected model’s assigned division costs. The patched trace is flat by design. Then try <strong>Cortex-M4</strong> in the hero — same story, smaller spread.',
+  'Press <strong>Launch KyberSlash attack</strong>. The 768 cells below light up coefficient by coefficient, and the gold pill confirms a match with the generated teaching secret. When it finishes, switch to <strong>Patched path</strong> and launch again. The patched model supplies no division-based timing signal.',
   'Skim the dates. NIST <em>selected</em> Kyber in <strong>July 2022</strong>; the division leak was found and made public in <strong>November&ndash;December 2023</strong>; ML-KEM only became <strong>FIPS 203</strong> in <strong>August 2024</strong>, eight months after the leak was public. Note also what the patch dates say: most libraries were fixed <em>after</em> disclosure, over months. "Standardised" and "safe to deploy on your target" are not the same property.',
   'Read one lesson per scroll. The cards at the bottom point to neighbouring failure modes in the broader Crypto Lab — fault injection, classical timing oracles, padding oracles — so you can see how KyberSlash fits into the wider implementation-bug genealogy.',
 ];
@@ -917,8 +917,8 @@ function renderBridge(index: number): string {
   return `
     <aside class="bridge" role="note" aria-label="Bridge between exhibits">
       <div class="bridge-row">
-        <span class="bridge-label">Just proved</span>
-        <p>${bridge.proved}</p>
+        <span class="bridge-label">Takeaway</span>
+        <p>${bridge.takeaway}</p>
       </div>
       <div class="bridge-row">
         <span class="bridge-label">Up next</span>

@@ -14,6 +14,9 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
   await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
     'content', /KyberSlash simulation:.*reduced teaching secret/,
   );
+  await expect(page.getByText(/simulated timing difference comes from the division costs/)).toBeVisible();
+  await expect(page.getByText(/real timing difference requires controls and investigation/)).toBeVisible();
+  await expect(page.getByText(/patched model supplies no division-based timing signal/)).toBeVisible();
   const exhibit = page.locator('#exhibit-1');
   await exhibit.getByRole('button', { name: 'Patched Barrett reduction' }).press('Enter');
   await expect(exhibit.getByRole('button', { name: 'Patched Barrett reduction' })).toHaveAttribute('aria-pressed', 'true');

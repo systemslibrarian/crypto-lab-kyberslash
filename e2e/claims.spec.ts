@@ -83,7 +83,7 @@ test('exhibit 2 — the flip overlay’s spread-collapse figure is derived from 
   await expect(page.locator('#exhibit-2')).toHaveAttribute('aria-busy', 'false');
 
   await expect(page.locator('.flip-chart')).toHaveAttribute('data-flip', 'vulnerable');
-  await expect(page.locator('.flip-sub')).toContainText('Now flip the implementation.');
+  await expect(page.locator('.flip-sub')).toContainText('The vulnerable model varies with its assigned division costs.');
 
   const vulnSpread = await readout(page, 'Vulnerable spread');
   const patchedSpread = await readout(page, 'Patched spread');
@@ -99,7 +99,8 @@ test('exhibit 2 — the flip overlay’s spread-collapse figure is derived from 
   // The signature moment: flipping changes the rendered state and says so.
   await page.getByRole('button', { name: 'Flip to patched' }).click();
   await expect(page.locator('.flip-chart')).toHaveAttribute('data-flip', 'patched');
-  await expect(page.locator('.flip-sub')).toContainText('The signal vanished.');
+  await expect(page.locator('.flip-sub')).toContainText('The patched trace is flat by design in this model.');
+  await expect(page.getByRole('img', { name: 'Overlay of simulated vulnerable and patched timing on a shared scale' })).toBeVisible();
   // Same dataset — the numbers must not move when only the view flips.
   expect(await readout(page, 'Vulnerable spread')).toBe(vulnSpread);
   expect(await readout(page, 'Patched spread')).toBe(patchedSpread);

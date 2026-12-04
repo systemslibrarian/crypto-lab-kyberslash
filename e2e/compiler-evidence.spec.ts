@@ -18,6 +18,7 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
   await expect(page.getByText(/real timing difference requires controls and investigation/)).toBeVisible();
   await expect(page.getByText(/patched model supplies no division-based timing signal/)).toBeVisible();
   const exhibit = page.locator('#exhibit-1');
+  await expect(exhibit.locator('.barrett-lead')).toContainText('ranges from 1,664 to 8,320 in steps of two');
   await exhibit.getByRole('button', { name: 'Patched Barrett reduction' }).press('Enter');
   await expect(exhibit.getByRole('button', { name: 'Patched Barrett reduction' })).toHaveAttribute('aria-pressed', 'true');
   await expect(exhibit.getByText(/browser model assigns them one cost/)).toBeVisible();

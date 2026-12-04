@@ -506,7 +506,7 @@ function renderFlipOverlay(): string {
           <span class="flip-eyebrow">Signature moment</span>
           <h3>Flip to patched · same dataset, same axes</h3>
         </header>
-        <p class="flip-hint">Run the 100-measurement batch above first, then flip below to see the signal disappear on the same chart.</p>
+        <p class="flip-hint">Run the 100 simulated measurements above, then compare the two modeled traces on the same chart.</p>
       </article>`;
   }
 
@@ -515,14 +515,14 @@ function renderFlipOverlay(): string {
       <header class="flip-header">
         <span class="flip-eyebrow">Signature moment</span>
         <h3>Flip to patched · same dataset, same axes</h3>
-        <p class="flip-sub">${pairs} matched decapsulations. Same coefficient vectors. One Y-axis. ${state.flipMode === 'after' ? 'The signal vanished.' : 'Now flip the implementation.'}</p>
+        <p class="flip-sub">${pairs} matched simulated decapsulations. Same coefficient vectors. One Y-axis. ${state.flipMode === 'after' ? 'The patched trace is flat by design in this model.' : 'The vulnerable model varies with its assigned division costs.'}</p>
       </header>
       <div class="flip-controls" role="group" aria-label="Toggle implementation on overlay">
         <button type="button" class="chip ${state.flipMode === 'before' ? 'is-active' : ''}" data-action="flip-before" aria-pressed="${state.flipMode === 'before'}">Vulnerable path</button>
         <button type="button" class="chip ${state.flipMode === 'after' ? 'is-active' : ''}" data-action="flip-after" aria-pressed="${state.flipMode === 'after'}">Flip to patched</button>
       </div>
       <div class="flip-chart" data-flip="${flipState}">
-        <svg viewBox="0 0 100 40" class="flip-svg" role="img" aria-label="Overlay of vulnerable and patched timing on a shared scale">
+        <svg viewBox="0 0 100 40" class="flip-svg" role="img" aria-label="Overlay of simulated vulnerable and patched timing on a shared scale">
           <line x1="0" y1="36" x2="100" y2="36" class="flip-axis" />
           <polyline points="${vulnerablePoints}" class="flip-line flip-line--vulnerable" />
           <polyline points="${patchedPoints}" class="flip-line flip-line--patched" />
@@ -999,7 +999,7 @@ function renderBarrettIntuition(): string {
       <header class="barrett-head">
         <span class="barrett-eyebrow">The fix, in 30 seconds</span>
         <h3>What replacing the divide changes</h3>
-        <p class="barrett-lead">${glossTerm('Barrett reduction', 'replacing a divide-by-constant with a precomputed multiply and a bit shift')} computes the exact same result as <code>floor(x / 3329)</code> — but by <em>multiplying</em> by the precomputed constant <code>floor(2<sup>32</sup>/3329) + 1 = ${formatInteger(BARRETT_INV_Q)}</code> and shifting right by 32. The patched classroom model assigns a fixed cost to <code>mul</code> and <code>shift</code>; only the division varies with the operand — and on this target that division is <code>${escapeHtml(profile.divisionOp)}</code>. Removing the division removes this modeled source of timing variation.</p>
+        <p class="barrett-lead">For the normalized coefficients <code>w = 0…3328</code>, the dividend <code>x = 2·w + 1664</code> ranges from 1,664 to 8,320 in steps of two. On these inputs, this ${glossTerm('Barrett reduction', 'replacing a divide-by-constant with a precomputed multiply and a bit shift')} gives <code>floor(x / 3329)</code> by multiplying by <code>floor(2<sup>32</sup>/3329) + 1 = ${formatInteger(BARRETT_INV_Q)}</code> and shifting right by 32. The browser assigns fixed costs to multiplication and shifting. The selected vulnerable model varies only the cost of <code>${escapeHtml(profile.divisionOp)}</code>.</p>
       </header>
       <div class="barrett-compare">
         <article class="barrett-col barrett-col--danger">
@@ -1955,7 +1955,7 @@ app.addEventListener('click', (event) => {
     case 'flip-after':
       if (state.flipMode !== 'after') {
         state.flipMode = 'after';
-        setStatusMessage('Flipped to patched — same dataset, signal vanished on the shared scale.');
+        setStatusMessage('Showing the patched model on the shared scale. Its assigned timing is flat by design.');
         render('flip-after');
       }
       break;

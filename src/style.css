@@ -493,7 +493,7 @@ blockquote footer {
   align-items: end;
   justify-content: center;
   gap: 6px;
-  min-height: 180px;
+  height: 180px;
 }
 
 .hist-bar {

@@ -106,6 +106,60 @@ test('exhibit 2 — the flip overlay’s spread-collapse figure is derived from 
   expect(await readout(page, 'Patched spread')).toBe(patchedSpread);
 });
 
+test('exhibit 2 — the distribution puts both modeled paths on shared cycle bins', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const exhibit = page.locator('#exhibit-2');
+  await exhibit.getByRole('button', { name: 'Show statistical distribution' }).click();
+  const chart = exhibit.getByRole('img', { name: /^Shared modeled-cycle bins/ });
+  await expect(chart).toBeVisible();
+
+  const readings: [number, number][] = [];
+  for (let measurement = 0; measurement < 12; measurement += 1) {
+    await exhibit.getByRole('button', { name: 'Next measurement' }).click();
+    await expect(exhibit).toHaveAttribute('aria-busy', 'false');
+    const vulnerable = n(await textOf(exhibit.locator('.trace-card--danger li strong').first()));
+    const patched = n(await textOf(exhibit.locator('.trace-card--safe li strong').first()));
+    readings.push([vulnerable, patched]);
+  }
+
+  const bins = chart.locator('.hist-bin');
+  expect(new Set(readings.map(([v]) => v)).size).toBeGreaterThan(1);
+  expect(new Set(readings.map(([, p]) => p)).size).toBe(1);
+  await expect(bins).toHaveCount(10);
+  const labels = await bins.evaluateAll(nodes => nodes.map(node => node.getAttribute('title')!));
+  const intervals = labels.map(label => {
+    const match = /^(\d+)(?:–(\d+))? cycles: vulnerable (\d+), patched (\d+)$/.exec(label)!;
+    expect(match).not.toBeNull();
+    return { start: +match[1], end: +(match[2] ?? match[1]), counts: [+match[3], +match[4]] };
+  });
+  const width = intervals[0].end - intervals[0].start + 1;
+  const first = intervals[0].start;
+  let patchedBin = -1;
+  for (const [i, { start, end, counts }] of intervals.entries()) {
+    expect(start).toBe(first + i * width);
+    expect(end).toBe(start + width - 1);
+    for (const path of [0, 1] as const) {
+      const seen = readings.filter(pair => pair[path] >= start && pair[path] <= end).length;
+      expect(counts[path]).toBeGreaterThanOrEqual(seen);
+    }
+    if (counts[1] > 0) {
+      expect(counts[1]).toBe(18);
+      expect(readings[0][1]).toBeGreaterThanOrEqual(start);
+      expect(readings[0][1]).toBeLessThanOrEqual(end);
+      patchedBin = i;
+    }
+  }
+  expect(intervals.reduce((sum, bin) => sum + bin.counts[0], 0)).toBe(18);
+  expect(intervals.reduce((sum, bin) => sum + bin.counts[1], 0)).toBe(18);
+  await expect(chart).toHaveAccessibleName(`Shared modeled-cycle bins. ${labels.join('. ')}.`);
+  expect(patchedBin).toBeGreaterThanOrEqual(0);
+  expect((await bins.nth(patchedBin).locator('.hist-bar--safe').boundingBox())?.height).toBeGreaterThan(0);
+  const audit = await new AxeBuilder({ page }).include('.distribution-card')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});
+
 // -------------------------------------------- Exhibit 3: the two-probe logic
 
 /** The walkthrough's three states, and the fast/slow pair each must produce. */

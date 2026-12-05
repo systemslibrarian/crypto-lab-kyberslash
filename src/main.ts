@@ -445,18 +445,11 @@ function createPolyline(values: number[], tone: 'danger' | 'safe'): string {
   return `<svg viewBox="0 0 100 40" class="trace-svg" role="img" aria-label="${label}"><polyline points="${points}" class="trace-line trace-line--${tone}" /></svg>`;
 }
 
-function histogram(values: number[], bins: number): number[] {
-  if (values.length === 0) {
-    return Array.from({ length: bins }, () => 0);
-  }
-
-  const minimum = Math.min(...values);
-  const maximum = Math.max(...values);
-  const range = Math.max(maximum - minimum, 1);
+function histogram(values: number[], bins: number, minimum: number, bucketWidth: number): number[] {
   const counts = Array.from({ length: bins }, () => 0);
 
   for (const value of values) {
-    const slot = Math.min(bins - 1, Math.floor(((value - minimum) / range) * bins));
+    const slot = Math.floor((value - minimum) / bucketWidth);
     counts[slot] += 1;
   }
 
@@ -491,7 +484,7 @@ function renderFlipOverlay(): string {
   const vulnerableSpread = ready ? Math.max(...vulnerable) - Math.min(...vulnerable) : 0;
   const patchedSpread = ready ? Math.max(...patched) - Math.min(...patched) : 0;
   const spreadCollapse = vulnerableSpread > 0 ? 1 - patchedSpread / vulnerableSpread : 0;
-  const meanDelta = Math.max(0, vulnerableMean - patchedMean);
+  const meanDelta = vulnerableMean - patchedMean;
 
   const vulnerablePoints = buildSharedScalePolyline(vulnerable, unionMin, unionRange);
   const patchedPoints = buildSharedScalePolyline(patched, unionMin, unionRange);
@@ -554,20 +547,34 @@ function renderFlipOverlay(): string {
 }
 
 function createHistogram(): string {
-  const vulnerable = histogram(state.vulnerableSamples, 10);
-  const patched = histogram(state.patchedSamples, 10);
+  const samples = [...state.vulnerableSamples, ...state.patchedSamples];
+  if (samples.length === 0) {
+    return '<p class="distribution-caption">Run a measurement to populate the timing distribution.</p>';
+  }
+  const bins = 10;
+  const minimum = Math.min(...samples);
+  const bucketWidth = Math.ceil((Math.max(...samples) - minimum + 1) / bins);
+  const vulnerable = histogram(state.vulnerableSamples, bins, minimum, bucketWidth);
+  const patched = histogram(state.patchedSamples, bins, minimum, bucketWidth);
   const peak = Math.max(1, ...vulnerable, ...patched);
-
-  return vulnerable
+  const descriptions = vulnerable.map((count, index) => {
+    const from = minimum + index * bucketWidth;
+    const to = from + bucketWidth - 1;
+    const interval = from === to ? String(from) : `${from}–${to}`;
+    return `${interval} cycles: vulnerable ${count}, patched ${patched[index]}`;
+  });
+  const bars = vulnerable
     .map((value, index) => {
-      const patchedValue = patched[index] ?? 0;
+      const patchedValue = patched[index];
       return `
-        <div class="hist-bin">
+        <div class="hist-bin" title="${descriptions[index]}">
           <span class="hist-bar hist-bar--danger" style="height:${(value / peak) * 100}%"></span>
           <span class="hist-bar hist-bar--safe" style="height:${(patchedValue / peak) * 100}%"></span>
         </div>`;
     })
     .join('');
+  return `<div class="histogram" role="img" aria-label="Shared modeled-cycle bins. ${descriptions.join('. ')}.">${bars}</div>
+    <p class="distribution-caption">Both traces use the same ${formatInteger(bucketWidth)}-cycle bins, from ${formatInteger(minimum)} to ${formatInteger(minimum + bins * bucketWidth - 1)} modeled cycles. In each pair, the vulnerable bar is on the left and the patched bar is on the right. The patched model assigns one cost, so its samples share a bin.</p>`;
 }
 
 function latestMeasurements(values: number[]): string {
@@ -1294,7 +1301,7 @@ function renderOscilloscope(): string {
 
   const vulnerableMean = vulnerableStats.value;
   const patchedMean = patchedStats.value;
-  const deltaCycles = Math.max(0, vulnerableMean - patchedMean);
+  const deltaCycles = vulnerableMean - patchedMean;
   const ratio = patchedMean > 0 ? vulnerableMean / patchedMean : 0;
   // The patched teaching model assigns a fixed cost. Its range is zero.
   const spreadRatio =
@@ -1329,8 +1336,8 @@ function renderOscilloscope(): string {
           <strong>${samplesReady ? spreadRatioLabel : '—'}</strong>
         </div>
         <div class="verdict-row">
-          <span class="verdict-pill" tabindex="0" title="Difference between the two mean costs in this model. The difference also includes baseline costs." aria-label="Mean delta: how many more CPU cycles the vulnerable path averages than the patched path. This gap is the leak, in cycles.">Mean delta</span>
-          <strong>${formatInteger(deltaCycles)} cycles</strong>
+          <span class="verdict-pill" tabindex="0" title="Difference between the two mean costs in this model. The difference also includes baseline costs." aria-label="Mean delta: vulnerable minus patched mean in the model. Baseline costs contribute to this difference; the modeled leak is variation with the input.">Mean delta</span>
+          <strong>${samplesReady ? `${formatInteger(deltaCycles)} cycles` : '—'}</strong>
         </div>
         <div class="verdict-row">
           <span class="verdict-pill" tabindex="0" title="The vulnerable mean divided by the patched mean. Above 1.0 means the vulnerable path has a larger mean in this model." aria-label="Mean ratio: the vulnerable mean divided by the patched mean. Above 1.0 means the vulnerable path has a larger mean in this model.">Mean ratio</span>
@@ -1372,7 +1379,7 @@ function renderOscilloscope(): string {
       ${renderFlipOverlay()}
       ${
         state.showDistribution
-          ? `<div class="distribution-card"><div class="histogram">${createHistogram()}</div><p class="distribution-caption">Red bars stay wide because secret-dependent division timing moves with the operand. Green bars cluster because the patched model assigns one cost. This is a teaching control.</p></div>`
+          ? `<div class="distribution-card">${createHistogram()}</div>`
           : ''
       }
     </section>`;

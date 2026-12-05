@@ -16,7 +16,7 @@ So the lab draws that causal chain on screen for whichever target is selected: a
 - Comparing KyberSlash1 and KyberSlash2 as concrete examples of secret-dependent division leakage
 - Understanding why verified and side-channel-audited implementations such as Cryspen and HACL* matter
 - Evaluating what questions to ask about a real PQ deployment on its actual target hardware
-- Do NOT use it for attacking real systems; the affected libraries were patched between December 2023 and 2024 (a couple later, and two not at all) and this repository is an educational simulation only
+- Use the simulation for classroom study. For a deployment, check the maintained implementation, version and backend you actually use.
 
 ## Live Demo
 
@@ -28,7 +28,7 @@ Step through a side-by-side oscilloscope where the vulnerable trace swings with 
 
 - **This is a simulation.** Browsers do not expose stable instruction-level timing for CPU division, so the demo uses a deterministic step model rather than real cycle counts from your machine. The *steps* are the paper's: the Cortex-M4 numbers are Table 4's absolute measured `udiv` cycle counts, and the Cortex-A7 numbers are §5.1.1's measured +20/+2/+1 jumps sitting on an invented base cost — the paper never reports `__divsi3`'s absolute cost, so that base, the measurement jitter, and the patched path's fixed cost are illustrative and are labelled as such on screen.
 - **The lab resolves three secret values, not five.** ML-KEM-768 samples its secret from CBD with η1 = 2, so real coefficients lie in −2…+2. This lab collapses them to {−1, 0, +1} because two adjacent probes distinguish exactly three values; the paper's real attack instead scales the secret by attacker-chosen multipliers `û` and separates the full range. The key here is a reduced teaching toy, not a standards-conformant ML-KEM-768 secret.
-- **The vulnerabilities shown here are patched upstream.** The pq-crystals reference code, PQClean, liboqs, pqm4, botan, aws-lc, circl and the rest of the affected set were all fixed by 2024 (PQClean's aarch64 backend in September 2024). Some implementations — BoringSSL's Kyber, `filippo.io/mlkem768`, libjade, and the AVX2 paths of pq-crystals and PQClean — reportedly never had the division at all. Two libraries in the project's survey were still unpatched as of August 2025, so "current" is not the same as "all".
+- **Patch status varies by implementation and backend.** The Kyber reference code and several downstream projects published fixes on different dates. For example, [CIRCL’s KyberSlash2 advisory](https://github.com/cloudflare/circl/security/advisories/GHSA-9763-4f94-gfch) names version 1.3.7 as the fix for versions through 1.3.6. The project’s August 2025 survey describes the libraries it inspected at that time. Verify the version and build in your deployment against its maintainer’s advisory.
 - **Other side channels still exist.** Timing leakage is only one class of implementation failure; cache effects, EM leakage, power analysis, speculative execution, and fault injection are separate attack surfaces.
 - **Compiler behavior matters.** Modern x86_64 often rewrites division by a constant into multiplication automatically, but some build configurations such as `-Os` can reintroduce actual division on certain targets.
 - **Formal verification and constant-time guarantees are different properties.** A program can be functionally correct and still leak through timing if the implementation path is not side-channel-audited.

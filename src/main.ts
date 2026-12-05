@@ -547,15 +547,18 @@ function renderFlipOverlay(): string {
 }
 
 function createHistogram(): string {
-  const samples = [...state.vulnerableSamples, ...state.patchedSamples];
+  // Use the same whole-cycle display precision as the trace list.
+  const vulnerableCycles = state.vulnerableSamples.map(Math.round);
+  const patchedCycles = state.patchedSamples.map(Math.round);
+  const samples = [...vulnerableCycles, ...patchedCycles];
   if (samples.length === 0) {
     return '<p class="distribution-caption">Run a measurement to populate the timing distribution.</p>';
   }
   const bins = 10;
   const minimum = Math.min(...samples);
   const bucketWidth = Math.ceil((Math.max(...samples) - minimum + 1) / bins);
-  const vulnerable = histogram(state.vulnerableSamples, bins, minimum, bucketWidth);
-  const patched = histogram(state.patchedSamples, bins, minimum, bucketWidth);
+  const vulnerable = histogram(vulnerableCycles, bins, minimum, bucketWidth);
+  const patched = histogram(patchedCycles, bins, minimum, bucketWidth);
   const peak = Math.max(1, ...vulnerable, ...patched);
   const descriptions = vulnerable.map((count, index) => {
     const from = minimum + index * bucketWidth;
@@ -574,7 +577,7 @@ function createHistogram(): string {
     })
     .join('');
   return `<div class="histogram" role="img" aria-label="Shared modeled-cycle bins. ${descriptions.join('. ')}.">${bars}</div>
-    <p class="distribution-caption">Both traces use the same ${formatInteger(bucketWidth)}-cycle bins, from ${formatInteger(minimum)} to ${formatInteger(minimum + bins * bucketWidth - 1)} modeled cycles. In each pair, the vulnerable bar is on the left and the patched bar is on the right. The patched model assigns one cost, so its samples share a bin.</p>`;
+    <p class="distribution-caption">Both traces use the same ${formatInteger(bucketWidth)}-cycle bins. These bins use rounded whole-cycle values, from ${formatInteger(minimum)} to ${formatInteger(minimum + bins * bucketWidth - 1)} modeled cycles. In each pair, the vulnerable bar is on the left and the patched bar is on the right. The patched model assigns one cost, so its samples share a bin.</p>`;
 }
 
 function latestMeasurements(values: number[]): string {

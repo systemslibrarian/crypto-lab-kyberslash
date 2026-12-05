@@ -113,6 +113,7 @@ test('exhibit 2 — the distribution puts both modeled paths on shared cycle bin
   await exhibit.getByRole('button', { name: 'Show statistical distribution' }).click();
   const chart = exhibit.getByRole('img', { name: /^Shared modeled-cycle bins/ });
   await expect(chart).toBeVisible();
+  await expect(exhibit.locator('.distribution-caption')).toContainText('rounded whole-cycle values');
 
   const readings: [number, number][] = [];
   for (let measurement = 0; measurement < 12; measurement += 1) {

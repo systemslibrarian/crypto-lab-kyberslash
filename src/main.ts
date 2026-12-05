@@ -1579,8 +1579,9 @@ function renderMilestoneStripInner(): string {
 
 function renderMeterStackInner(): string {
   const progress = (state.attackState.queries / ATTACK_QUERY_BUDGET) * 100;
-  const recoveredProgress =
-    (state.attackState.currentCoefficient / state.attackSecret.coeffs.length) * 100;
+  const coefficientCount = state.attackSecret.coeffs.length;
+  const recoveredProgress = (state.attackState.currentCoefficient / coefficientCount) * 100;
+  const maximumEntropyBits = coefficientCount * Math.log2(3);
   return `
           <div class="meter-block">
             <p class="meter-label">Queries sent</p>
@@ -1590,8 +1591,8 @@ function renderMeterStackInner(): string {
           <div class="meter-block">
             <p class="meter-label">Coefficients recovered</p>
             <div class="meter meter--gold" aria-hidden="true"><span style="width:${recoveredProgress}%"></span></div>
-            <small>${formatInteger(state.attackState.currentCoefficient)} / ${formatInteger(state.attackSecret.coeffs.length)}</small>
-            <small>Counted in coefficients, because this reduced secret takes three values and 2 bits each would overstate it: 768 three-valued coefficients carry about 1,213 bits, not 1,536.</small>
+            <small>${formatInteger(state.attackState.currentCoefficient)} / ${formatInteger(coefficientCount)}</small>
+            <small>There are 3<sup>${coefficientCount}</sup> possible sequences over this classroom alphabet. That is at most ${formatDecimal(maximumEntropyBits, 2)} bits of entropy, reached only if all sequences are equally likely. A fixed-width representation uses two storage bits per coefficient.</small>
           </div>
           <div class="meter-block">
             <p class="meter-label">Simulated elapsed time</p>

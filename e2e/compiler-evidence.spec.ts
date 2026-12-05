@@ -28,7 +28,14 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
   expect(href).toBeTruthy();
   const worksheet = await request.get(new URL(href!, page.url()).href);
   expect(worksheet.ok()).toBe(true);
-  expect(await worksheet.text()).toMatch(/target triple[\s\S]*link-time optimization[\s\S]*SHA-256[\s\S]*unmeasured/);
+  const worksheetText = await worksheet.text();
+  expect(worksheetText).toMatch(/target triple[\s\S]*link-time optimization[\s\S]*SHA-256[\s\S]*unmeasured/);
+  expect(worksheetText).toContain('same-input A/A baseline');
+  expect(worksheetText).toContain('log failed and excluded trials');
+  const accounting = page.locator('#exhibit-3').getByText(/possible sequences/);
+  await expect(accounting).toContainText('1,217.25 bits');
+  await expect(accounting).toContainText('all sequences are equally likely');
+  await expect(accounting).toContainText('two storage bits per coefficient');
   const accessibility = await new AxeBuilder({ page })
     .include('#exhibit-1')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

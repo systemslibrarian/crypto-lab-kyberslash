@@ -10,7 +10,8 @@ Use public classroom inputs and a local build of the defensive replacement. Pred
 | Artifact | File inspected and its SHA-256 digest |
 | Arithmetic | Public inputs and expected and actual results |
 | Emitted code | Instructions and calls in the reviewed function and relevant callees. Record the scope and whether division was observed, absent in that scope, or inconclusive. |
-| Physical timing | Target and measurement procedure, or “unmeasured” |
+| Physical timing | Target and measurement procedure, or “unmeasured”. Record the same-input A/A baseline under matched conditions before interpreting any difference between classes. |
+| Timing-run validity | Define the expected output and the exclusion rule before collecting data. Check each trial’s result and log failed and excluded trials separately from retained samples. |
 
 Use the linked release artifact to inspect link-time optimization builds. Repeat the worksheet for each supported configuration. When you change optimization levels or the target, predict and then check whether the emitted code changes. A result for one artifact applies to that artifact. Arithmetic agreement and the absence of division in a reviewed path are different checks. Latency can depend on the target, and a broader timing claim requires independent target evidence.
 

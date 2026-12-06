@@ -584,7 +584,7 @@ function latestMeasurements(values: number[]): string {
   return values
     .slice(-5)
     .reverse()
-    .map((value, index) => `<li>Decapsulation ${index + 1}: <strong>${formatInteger(value)}</strong> cycles</li>`)
+    .map((value, index) => `<li>Decapsulation ${state.measurementIndex - index}: <strong>${formatInteger(value)}</strong> cycles</li>`)
     .join('');
 }
 
@@ -1288,7 +1288,7 @@ function renderWhyDivisionLeaks(): string {
         <p class="why-leak-steps-note">Switch target and those steps move: they are a property of the compiler output and the CPU, not of Kyber. That is exactly why side-channel safety has to be audited per platform, not per algorithm.</p>
       </div>
       ${renderLatencyBands(vulnerableDividend, `Vulnerable path · the numerator&rsquo;s magnitude picks the cost (${escapeHtml(PLATFORM_LABELS[state.platform])})`)}
-      <p class="why-leak-flat-note">${glossTerm('Barrett reduction', 'computing floor(x/q) with a fixed-cost multiply and shift instead of a data-dependent divide')} (the patch) replaces that division with a multiply and a shift — instructions whose latency does <em>not</em> depend on the data — so every coefficient costs the same fixed amount and the marker never moves. That flat line is what the fix in Exhibit&nbsp;1 buys you.</p>
+      <p class="why-leak-flat-note">${glossTerm('Barrett reduction', 'using multiplication and shifts to compute a quotient for a fixed divisor')} replaces the shown division with a multiply and a shift. This simulation assigns a fixed cost to the patched path, so the marker never moves. A timing claim for a real build requires evidence for the emitted instructions and the target processor.</p>
     </section>`;
 }
 

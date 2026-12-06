@@ -1,6 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('measurement labels advance and the flat trace stays scoped to the model', async ({ page }) => {
+  await page.goto('./');
+  const exhibit = page.locator('#exhibit-2');
+  const latest = exhibit.locator('.trace-card--safe .trace-list li').first();
+  await expect(exhibit.locator('.why-leak-flat-note')).toContainText('This simulation assigns a fixed cost');
+  await expect(exhibit.locator('.why-leak-flat-note')).toContainText('the emitted instructions and the target processor');
+  await expect(latest).toContainText('Decapsulation 6:');
+  await exhibit.getByRole('button', { name: 'Next measurement' }).click();
+  await expect(latest).toContainText('Decapsulation 7:');
+  await exhibit.getByRole('button', { name: 'Run 100 measurements' }).click();
+  await expect(exhibit).toHaveAttribute('aria-busy', 'false');
+  await expect(latest).toContainText('Decapsulation 107:');
+  await page.getByRole('button', { name: 'Cortex-M4', exact: true }).click();
+  await expect(latest).toContainText('Decapsulation 6:');
+});
+
 test('patched code distinguishes arithmetic from target timing evidence', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');

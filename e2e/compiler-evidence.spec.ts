@@ -38,6 +38,8 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
   await exhibit.getByRole('button', { name: 'Patched Barrett reduction' }).press('Enter');
   await expect(exhibit.getByRole('button', { name: 'Patched Barrett reduction' })).toHaveAttribute('aria-pressed', 'true');
   await expect(exhibit.getByText(/browser model assigns them one cost/)).toBeVisible();
+  await expect(exhibit.getByText(/annotated excerpt shows the replacement arithmetic/)).toBeVisible();
+  await expect(exhibit.getByText(/Check emitted instructions for the selected build/)).toBeVisible();
   await expect(exhibit.getByText(/mul and shift cost the same on every operand/)).toHaveCount(0);
   const link = exhibit.getByRole('link', { name: 'compiled-code evidence worksheet' });
   const href = await link.getAttribute('href');

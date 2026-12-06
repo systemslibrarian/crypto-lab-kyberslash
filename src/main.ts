@@ -130,12 +130,12 @@ const VULNERABLE_LINES: readonly CodeLine[] = [
  */
 const PATCHED_LINES: readonly CodeLine[] = [
   { text: '// pq-crystals/kyber ref/poly.c, commit dda29cc (1 Dec 2023)' },
-  { text: '// 80635 = floor(2^28 / 3329); multiply-and-shift, no DIV' },
+  { text: '// 80635 = floor(2^28 / 3329); source multiply and shift' },
   { text: '' },
   { text: 'for (int j = 0; j < 8; j++) {' },
   { text: '    t = a->coeffs[8*i+j];' },
   { text: '' },
-  { text: '    // No division instruction on secret data' },
+  { text: '    // Check emitted instructions for the selected build' },
   { text: '    t <<= 1;', hl: 'safe' },
   { text: '    t += 1665;', hl: 'safe' },
   { text: '    t *= 80635;', hl: 'safe' },
@@ -1040,7 +1040,7 @@ function renderSmokingGun(): string {
           'Modern x86_64 often avoids the bug only because the compiler rewrites division into multiplication, but -Os can put division back.',
         ]
       : [
-          'This is the upstream fix verbatim (pq-crystals/kyber commit dda29cc, 1 December 2023): the divide is replaced by a multiply by 80635 = floor(2^28/3329) and a 28-bit shift.',
+          'This annotated excerpt shows the replacement arithmetic from pq-crystals/kyber commit dda29cc (1 December 2023): a multiply by 80635 = floor(2^28/3329) and a 28-bit shift.',
           'The replacement source uses multiplication and shifting. This browser model assigns them one cost. Check the emitted code for the selected build and measure timing on its target before making an assurance claim.',
           `The lab's own JavaScript model uses the equivalent 32-bit constant floor(2^32/3329) + 1 = ${BARRETT_INV_Q}, explained below; both return exactly floor(x / 3329) over the range this line produces.`,
           'Rollout was not instant: the reference code was fixed two weeks before public disclosure, but most downstream libraries were patched in the weeks and months after it (see Exhibit 4).',

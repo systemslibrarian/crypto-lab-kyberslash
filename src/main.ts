@@ -1023,6 +1023,7 @@ function renderBarrettIntuition(): string {
           <p class="barrett-note"><span class="barrett-tag barrett-tag--safe">modeled fixed cost</span> The model assigns the same cost across numerators.</p>
         </article>
       </div>
+      <p class="barrett-flatline">The quotient <code>t</code> is intermediate. One-bit compression returns <code>t mod 2</code>. For example, coefficient 2497 gives <code>t = 2</code> and output bit 0.</p>
       ${renderFlatCostBands(dividend)}
       <p class="barrett-flatline">The model collapses every band to a single cost. The arithmetic check confirms equivalence on the supported inputs. Release review must inspect and test the compiled implementation on its target. Use the <a href="${import.meta.env.BASE_URL}compiler-evidence-worksheet.md">compiled-code evidence worksheet</a> to record one build and its limits.</p>
       <p class="barrett-flatline">What pq-crystals actually shipped is this shape with a smaller constant: <code>t &lt;&lt;= 1; t += 1665; t *= 80635; t &gt;&gt;= 28;</code> where <code>80635 = floor(2<sup>28</sup>/3329)</code>. The 32-bit constant above is the variant this lab computes with. Both agree with <code>floor(x / 3329)</code> on every numerator <code>poly_tomsg</code> can produce — checked exhaustively over all 3,329 coefficient values.</p>

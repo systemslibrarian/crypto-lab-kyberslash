@@ -54,6 +54,7 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
   await expect(page.getByText(/patched model supplies no division-based timing signal/)).toBeVisible();
   const exhibit = page.locator('#exhibit-1');
   await expect(exhibit.locator('.barrett-lead')).toContainText('ranges from 1,664 to 8,320 in steps of two');
+  await expect(exhibit).toContainText('coefficient 2497 gives t = 2 and output bit 0');
   await exhibit.getByRole('button', { name: 'Patched Barrett reduction' }).press('Enter');
   await expect(exhibit.getByRole('button', { name: 'Patched Barrett reduction' })).toHaveAttribute('aria-pressed', 'true');
   await expect(exhibit.getByText(/browser model assigns them one cost/)).toBeVisible();
@@ -69,6 +70,8 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
   expect(worksheetText).toMatch(/target triple[\s\S]*link-time optimization[\s\S]*SHA-256[\s\S]*unmeasured/);
   expect(worksheetText).toContain('same-input A/A baseline');
   expect(worksheetText).toContain('log failed and excluded trials');
+  expect(worksheetText).toContain('0, 1 and 0 after reducing the quotients modulo 2');
+  expect(worksheetText).toContain('inspect the final linked binary');
   const accounting = page.locator('#exhibit-3').getByText(/possible sequences/);
   await expect(accounting).toContainText('1,217.25 bits');
   await expect(accounting).toContainText('all sequences are equally likely');

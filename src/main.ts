@@ -1684,7 +1684,7 @@ function renderAttack(): string {
         <button type="button" class="chip chip--speed ${state.attackSpeed === 1 ? 'is-active' : ''}" data-action="speed-1" aria-pressed="${state.attackSpeed === 1}">1×</button>
         <button type="button" class="chip chip--speed ${state.attackSpeed === 4 ? 'is-active' : ''}" data-action="speed-4" aria-pressed="${state.attackSpeed === 4}">4×</button>
         <button type="button" class="chip chip--speed ${state.attackSpeed === 16 ? 'is-active' : ''}" data-action="speed-16" aria-pressed="${state.attackSpeed === 16}">16×</button>
-        <span class="speed-hint">${state.attackSpeed === 1 ? 'real-time streaming' : state.attackSpeed === 4 ? 'enough to skim a recovery' : 'fast-forward to the verified match'}</span>
+        <span class="speed-hint">${state.attackSpeed === 1 ? 'standard playback' : state.attackSpeed === 4 ? 'faster playback' : 'fast-forward to the model’s result'}</span>
       </div>
       ${renderProbeWalkthrough()}
       ${renderRecoveryGrid()}

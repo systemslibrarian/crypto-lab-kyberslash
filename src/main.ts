@@ -1307,17 +1307,13 @@ function renderOscilloscope(): string {
   const deltaCycles = vulnerableMean - patchedMean;
   const ratio = patchedMean > 0 ? vulnerableMean / patchedMean : 0;
   // The patched teaching model assigns a fixed cost. Its range is zero.
-  const spreadRatio =
-    patchedRange > 0
-      ? vulnerableRange / patchedRange
-      : vulnerableRange > 0
-        ? Number.POSITIVE_INFINITY
-        : 0;
-  const spreadRatioLabel = patchedRange > 0
-    ? `${formatDecimal(spreadRatio, 1)}× wider`
+  const spreadRatio = patchedRange > 0 ? vulnerableRange / patchedRange : null;
+  const spreadRatioLabel = spreadRatio !== null
+    ? `${formatDecimal(spreadRatio, 1)}× the patched range`
     : 'Undefined (patched range is zero)';
   const samplesReady = state.vulnerableSamples.length >= 6 && state.patchedSamples.length >= 6;
-  const verdictTone = !samplesReady ? 'pending' : spreadRatio >= 4 ? 'leak' : 'edge';
+  const modeledContrast = vulnerableRange > 0 && patchedRange === 0;
+  const verdictTone = !samplesReady ? 'pending' : modeledContrast ? 'leak' : 'edge';
   const verdictHeadline =
     !samplesReady
       ? 'Collect a few measurements to see the contrast.'
@@ -1335,7 +1331,7 @@ function renderOscilloscope(): string {
       ${renderWhyDivisionLeaks()}
       <div class="verdict verdict--${verdictTone}" role="status">
         <div class="verdict-row">
-          <span class="verdict-pill" tabindex="0" title="Vulnerable max-minus-min divided by patched max-minus-min. A zero denominator makes the ratio undefined." aria-label="Range ratio: how much wider the vulnerable timing spread is than the patched one. A wide spread means the secret is moving the clock.">Range ratio</span>
+          <span class="verdict-pill" tabindex="0" title="Vulnerable max-minus-min divided by patched max-minus-min. A zero denominator makes the ratio undefined." aria-label="Range ratio: vulnerable range divided by patched range in this simulation. A zero patched range makes the ratio undefined.">Range ratio</span>
           <strong>${samplesReady ? spreadRatioLabel : '—'}</strong>
         </div>
         <div class="verdict-row">
@@ -1347,6 +1343,7 @@ function renderOscilloscope(): string {
           <strong>${samplesReady ? `${formatDecimal(ratio, 2)}×` : '—'}</strong>
         </div>
         <p class="verdict-headline">${verdictHeadline}</p>
+        <p class="mini-note">Timing spread alone does not establish secret-dependent behavior. For a real build, compare controlled input classes on the target and check the same-input baseline.</p>
       </div>
       <div class="controls-row">
         <button type="button" class="control" data-action="next-measurement" ${state.measuring ? 'disabled' : ''}>Next measurement</button>

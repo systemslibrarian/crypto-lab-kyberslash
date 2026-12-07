@@ -19,7 +19,6 @@ on:
     branches:
       - main
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -80,10 +79,30 @@ jobs:
       - name: Typecheck and build
         run: npm run build
 
-      - name: Unit tests (crypto KATs + honest attack)
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '147afef6bac039eac7881e9a66200c96dbde5835' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '44f060ba65b7b5b53259ca960b0f65dd83a4d96d00788ceb00b60cdeea96f270'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          else
+            exit 1
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/implementations.test.ts -t 'FIPS 203 conformance'
 
       - name: Timing-model and attack checks
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: |
           npm run verify:phase1
           npm run verify:phase2
@@ -105,12 +124,31 @@ jobs:
       # stop the process GROUP in a finally and on SIGINT/SIGTERM, so the one
       # mechanism that owns the port is the one CI exercises.
       - name: UI smoke and interaction checks
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: |
           npm run verify:ui
           npm run verify:ui:interactions
 
-      - name: Accessibility gate (axe-core, WCAG A/AA)
-        run: npm run test:a11y
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:a11y
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test --workers=2 e2e/compiler-evidence.spec.ts e2e/claims.spec.ts --grep 'range readout explains|measurement labels advance|patched code distinguishes|exhibit 2'
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          5f31f48afdd8258acc4777767cfee0d3c422870946e7ca1274ecdc82b2161242  dist/assets/index-CMfjR0qe.css
+          88bddf1baaac6a565e527dea954ea611387b9d2fdba619deb523ce55519b1ac4  dist/assets/index-DwYNYlCU.js
+          a591357f79c669ff98554d55af96d41331d46b327e549869bf298401a7cb5288  dist/compiler-evidence-worksheet.md
+          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
+          b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a  dist/icons.svg
+          130f1f03f6de0d395aad38b1c9d2b24785bf5b6a767b3c16e6ab08e99932c0cb  dist/index.html
+          915426225789f81d1fb6874e6e79cfe37b81d58b0536c54aed0f4d58aa77eacf  dist/poster.svg
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

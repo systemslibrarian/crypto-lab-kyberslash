@@ -1,6 +1,25 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('range readout explains zero denominator without attributing timing spread to secrets', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#exhibit-2');
+  const exhibit = page.locator('#exhibit-2');
+  for (const target of ['Cortex-A7', 'Cortex-M4']) {
+    await page.getByRole('button', { name: target, exact: true }).click();
+    const verdict = exhibit.getByRole('status');
+    await expect(verdict).toContainText('Undefined (patched range is zero)');
+    await expect(verdict).toContainText('Timing spread alone does not establish secret-dependent behavior.');
+    await expect(verdict).toContainText('same-input baseline');
+    await expect(verdict.getByText('Range ratio', { exact: true }))
+      .toHaveAccessibleName(/ratio: vulnerable range divided by patched range in this simulation/);
+    await expect(exhibit.locator('.trace-card--safe footer')).toContainText('Range (max − min): 0 cycles');
+  }
+  const scan = await new AxeBuilder({ page }).include('#exhibit-2 .verdict')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('measurement labels advance and the flat trace stays scoped to the model', async ({ page }) => {
   await page.goto('./');
   const exhibit = page.locator('#exhibit-2');

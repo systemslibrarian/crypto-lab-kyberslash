@@ -86,7 +86,11 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
 test('playback speed does not promise a match in the patched model', async ({ page }) => {
   await page.goto('./#exhibit-3');
   const exhibit = page.locator('#exhibit-3');
+  const implementation = exhibit.locator('.attack-line').filter({ hasText: 'Implementation:' });
+  await expect(implementation).toContainText('Simulated variable-cost path');
   await exhibit.getByRole('button', { name: 'Patched path', exact: true }).click();
+  await expect(implementation).toContainText('Simulated fixed-cost path');
+  await expect(exhibit.locator('.meter-stack')).toContainText('The same assumed rate applies to both modeled targets');
   await exhibit.getByRole('button', { name: '16×', exact: true }).press('Enter');
   await expect(exhibit.locator('.speed-hint')).toHaveText('fast-forward to the model’s result');
   await expect(exhibit.getByRole('region', { name: 'Reduced teaching secret status' }))

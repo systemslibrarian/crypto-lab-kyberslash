@@ -1606,7 +1606,7 @@ function renderMeterStackInner(): string {
             <p class="meter-label">Simulated elapsed time</p>
             <div class="meter meter--cyan" aria-hidden="true"><span style="width:${progress}%"></span></div>
             <small>${formatDecimal(state.attackState.queries / MODELLED_DECAPS_PER_MINUTE, 1)} minutes at an assumed ${formatInteger(MODELLED_DECAPS_PER_MINUTE)} decapsulations per minute</small>
-            <small>That rate is the paper&rsquo;s Cortex-M4 end-to-end figure — 6,144 decapsulations in about four minutes (&sect;6.2.1), mostly serial transfer. It is one fixed rate: it does not change with the selected target, and it is not a prediction of real attack time. For that, see the field result above.</small>
+            <small>The classroom rate rounds the paper&rsquo;s Cortex-M4 end-to-end observation, which included serial transfers (&sect;6.2.1). The same assumed rate applies to both modeled targets. The elapsed time is a classroom conversion of the simulated query count.</small>
           </div>`;
 }
 
@@ -1656,7 +1656,7 @@ function renderAttackLogInner(): string {
 }
 
 function renderAttack(): string {
-  const displayedMode = state.attackMode === 'vulnerable' ? 'YES' : 'PATCHED';
+  const displayedMode = state.attackMode === 'vulnerable' ? 'Simulated variable-cost path' : 'Simulated fixed-cost path';
 
   return `
     <section class="panel exhibit" id="exhibit-3" data-exhibit="3" aria-busy="${state.attackRunning}">

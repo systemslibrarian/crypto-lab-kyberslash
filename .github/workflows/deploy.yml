@@ -19,6 +19,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -70,7 +71,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -79,30 +80,10 @@ jobs:
       - name: Typecheck and build
         run: npm run build
 
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '8853d6eb29fabc0972aae48bbdcb0be63fa8630a' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'afbf7ac2e488faa19b8a08f4d26c69a122fb61b01fde77df8509c27696b18bfd'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          else
-            exit 1
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/implementations.test.ts -t 'decodes single coefficients|poly_tomsg matches Compress_1|Barrett reciprocal'
+      - name: Unit tests (crypto KATs + honest attack)
+        run: npm test
 
       - name: Timing-model and attack checks
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: |
           npm run verify:phase1
           npm run verify:phase2
@@ -124,34 +105,13 @@ jobs:
       # stop the process GROUP in a finally and on SIGINT/SIGTERM, so the one
       # mechanism that owns the port is the one CI exercises.
       - name: UI smoke and interaction checks
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: |
           npm run verify:ui
           npm run verify:ui:interactions
 
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:a11y
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test --workers=2 e2e/compiler-evidence.spec.ts --grep "paired timing plots|range readout|measurement labels"
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          5f31f48afdd8258acc4777767cfee0d3c422870946e7ca1274ecdc82b2161242  dist/assets/index-CMfjR0qe.css
-          ce486720eb7ec8222b37c6f920e88fe9deaba4530102cf81b8b0815d8022742b  dist/assets/index-qroa_xly.js
-          bbf207d4fcf8e8eaaa6dbae9e46be9e5a6121812219fc6bc8ba907a8c6ce6783  dist/compiler-evidence-worksheet.md
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
-          b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a  dist/icons.svg
-          e6c58382b87f68a31f2e4034c4e4babd6c8311587a1287070f8d509fd3d42e9b  dist/index.html
-          915426225789f81d1fb6874e6e79cfe37b81d58b0536c54aed0f4d58aa77eacf  dist/poster.svg
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Accessibility gate (axe-core, WCAG A/AA)
+        run: npm run test:a11y
 
-      - name: Record reviewed release provenance
-        run: jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

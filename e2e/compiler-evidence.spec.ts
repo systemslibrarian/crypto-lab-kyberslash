@@ -96,3 +96,24 @@ test('playback speed does not promise a match in the patched model', async ({ pa
   await expect(exhibit.getByRole('region', { name: 'Reduced teaching secret status' }))
     .toContainText('0 / 768 coefficients revealed');
 });
+
+test('the paired timing plots use the same vertical scale as the overlay', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#exhibit-2');
+  const exhibit = page.locator('#exhibit-2');
+  const traces = exhibit.getByRole('group', { name: 'Modeled timing traces' });
+  for (const target of ['Cortex-A7', 'Cortex-M4']) {
+    await page.getByRole('button', { name: target, exact: true }).click();
+    await expect(traces).toHaveAccessibleDescription(/share one vertical scale.*simulated cycles/);
+    for (const [card, overlay] of [['danger', 'vulnerable'], ['safe', 'patched']]) {
+      const points = await exhibit.locator(`.flip-line--${overlay}`).getAttribute('points');
+      expect(points).toBeTruthy();
+      await expect(traces.locator(`.trace-card--${card} polyline`)).toHaveAttribute('points', points!);
+    }
+    await exhibit.getByRole('button', { name: 'Next measurement' }).click();
+    await expect(traces.locator('.trace-card--safe .trace-list li').first()).toContainText('Decapsulation 7:');
+  }
+  const scan = await new AxeBuilder({ page }).include('#exhibit-2 .trace-grid')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

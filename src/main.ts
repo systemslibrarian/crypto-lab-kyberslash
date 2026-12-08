@@ -424,23 +424,16 @@ async function runMeasurementBatch(count: number, completionFocusTarget: string)
   render(completionFocusTarget);
 }
 
-function createPolyline(values: number[], tone: 'danger' | 'safe'): string {
+function createPolyline(values: number[], tone: 'danger' | 'safe', scale?: { minimum: number; range: number }): string {
   const label = tone === 'danger' ? 'Vulnerable implementation timing trace' : 'Patched implementation timing trace';
 
   if (values.length === 0) {
     return `<svg viewBox="0 0 100 40" class="trace-svg" role="img" aria-label="${label}"><line x1="0" y1="20" x2="100" y2="20" class="trace-line trace-line--${tone}" /></svg>`;
   }
 
-  const minimum = Math.min(...values);
-  const maximum = Math.max(...values);
-  const range = Math.max(maximum - minimum, 1);
-  const points = values
-    .map((value, index) => {
-      const x = values.length === 1 ? 50 : (index / (values.length - 1)) * 100;
-      const y = 36 - ((value - minimum) / range) * 32;
-      return `${x.toFixed(2)},${y.toFixed(2)}`;
-    })
-    .join(' ');
+  const minimum = scale?.minimum ?? Math.min(...values);
+  const range = scale?.range ?? Math.max(Math.max(...values) - minimum, 1);
+  const points = buildSharedScalePolyline(values, minimum, range);
 
   return `<svg viewBox="0 0 100 40" class="trace-svg" role="img" aria-label="${label}"><polyline points="${points}" class="trace-line trace-line--${tone}" /></svg>`;
 }
@@ -1294,6 +1287,10 @@ function renderWhyDivisionLeaks(): string {
 }
 
 function renderOscilloscope(): string {
+  const visibleSamples = [...state.vulnerableSamples, ...state.patchedSamples];
+  const axisMin = Math.min(...visibleSamples);
+  const axisMax = Math.max(...visibleSamples);
+  const traceScale = { minimum: axisMin, range: Math.max(axisMax - axisMin, 1) };
   const vulnerableStats = measurementSummary(state.vulnerableSamples);
   const patchedStats = measurementSummary(state.patchedSamples);
   const vulnerableRange =
@@ -1351,13 +1348,14 @@ function renderOscilloscope(): string {
         <button type="button" class="control" data-action="run-hundred" ${state.measuring ? 'disabled' : ''}>Run 100 measurements</button>
         <button type="button" class="control ghost" data-action="toggle-distribution" aria-pressed="${state.showDistribution}">${state.showDistribution ? 'Hide' : 'Show'} statistical distribution</button>
       </div>
-      <div class="trace-grid">
+      ${visibleSamples.length ? `<p class="mini-note" id="trace-scale">The two traces share one vertical scale, about ${formatInteger(axisMin)} to ${formatInteger(axisMin + traceScale.range)} simulated cycles.</p>` : ''}
+      <div class="trace-grid"${visibleSamples.length ? ' role="group" aria-label="Modeled timing traces" aria-describedby="trace-scale"' : ''}>
         <article class="trace-card trace-card--danger">
           <header>
             <p>VULNERABLE IMPLEMENTATION</p>
             <strong>${escapeHtml(PLATFORM_LABELS[state.platform])} simulated leakage</strong>
           </header>
-          ${createPolyline(state.vulnerableSamples, 'danger')}
+          ${createPolyline(state.vulnerableSamples, 'danger', traceScale)}
           <ul class="trace-list">${latestMeasurements(state.vulnerableSamples)}</ul>
           <footer>
             <span>Mean: ${formatInteger(vulnerableStats.value)} cycles</span>
@@ -1369,7 +1367,7 @@ function renderOscilloscope(): string {
             <p>PATCHED IMPLEMENTATION</p>
             <strong>Barrett reduction, fixed cost</strong>
           </header>
-          ${createPolyline(state.patchedSamples, 'safe')}
+          ${createPolyline(state.patchedSamples, 'safe', traceScale)}
           <ul class="trace-list">${latestMeasurements(state.patchedSamples)}</ul>
           <footer>
             <span>Mean: ${formatInteger(patchedStats.value)} cycles</span>

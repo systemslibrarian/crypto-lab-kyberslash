@@ -61,6 +61,10 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
   await expect(exhibit.getByText(/annotated excerpt shows the replacement arithmetic/)).toBeVisible();
   await expect(exhibit.getByText(/Check emitted instructions for the selected build/)).toBeVisible();
   await expect(exhibit.getByText(/mul and shift cost the same on every operand/)).toHaveCount(0);
+  const composition = page.locator('#exhibit-5 .callout').filter({ hasText: 'KyberSlash2 in one line' });
+  await expect(composition).toContainText('the ciphertext, which encapsulation already returns');
+  await expect(composition).toContainText('keeps the resulting comparison ciphertext internal');
+  await expect(composition).toContainText('applies to this specific leakage');
   const link = exhibit.getByRole('link', { name: 'compiled-code evidence worksheet' });
   const href = await link.getAttribute('href');
   expect(href).toBeTruthy();
@@ -69,6 +73,8 @@ test('patched code distinguishes arithmetic from target timing evidence', async 
   const worksheetText = await worksheet.text();
   expect(worksheetText).toMatch(/target triple[\s\S]*link-time optimization[\s\S]*SHA-256[\s\S]*unmeasured/);
   expect(worksheetText).toContain('same-input A/A baseline');
+  expect(worksheetText).toContain('benign positive control with a known timing difference');
+  expect(worksheetText).toContain('Keep a timing claim open when either control fails');
   expect(worksheetText).toContain('log failed and excluded trials');
   expect(worksheetText).toContain('0, 1 and 0 after reducing the quotients modulo 2');
   expect(worksheetText).toContain('inspect the final linked binary');

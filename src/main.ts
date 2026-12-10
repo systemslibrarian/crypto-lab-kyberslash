@@ -1753,7 +1753,7 @@ function renderLessons(): string {
       <div class="callout-row">
         <article class="callout neutral">
           <h3>KyberSlash2 in one line</h3>
-          <p>poly_compress and polyvec_compress divide by q during PKE <em>encryption</em>. Inside encapsulation that is harmless — the ciphertext is public. The damage is that Kyber's Fujisaki-Okamoto transform re-runs encryption inside <em>decapsulation</em>, where the input is secret-derived, turning the timing into a plaintext-checking oracle. In this demo the same coefficient vector lands at ${formatInteger(compressExample.totalCycles)} cycles before the patch and ${formatInteger(compressPatched.totalCycles)} after it.</p>
+          <p>In the affected builds, <code>poly_compress</code> and <code>polyvec_compress</code> used division during PKE <em>encryption</em>. The KyberSlash paper describes this specific leakage as information about the ciphertext, which encapsulation already returns. Decapsulation instead re-encrypts a secret-derived value and keeps the resulting comparison ciphertext internal. The paper shows how the same timing variation compromised that decapsulation path. Its argument about the public ciphertext applies to this specific leakage. In this demo the same coefficient vector lands at ${formatInteger(compressExample.totalCycles)} cycles before the patch and ${formatInteger(compressPatched.totalCycles)} after it.</p>
         </article>
         <article class="callout neutral">
           <h3>What "responsible disclosure" actually looked like</h3>

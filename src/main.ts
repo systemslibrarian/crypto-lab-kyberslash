@@ -958,7 +958,7 @@ function renderHero(): string {
               ? `<button type="button" class="control control--primary" data-action="stop-tour">Stop tour</button>
                  <span class="hero-cta-hint">Auto-tour running — sit back, it scrolls and runs everything.</span>`
               : `<button type="button" class="control control--primary" data-action="start-tour">▶ Take the 30-second tour</button>
-                 <span class="hero-cta-hint">Auto-scrolls the five exhibits, runs the measurements, flips to patched, and recovers the key at 16×.</span>`
+                 <span class="hero-cta-hint">The tour compares modeled timing on both paths, then returns to the vulnerable model for the recovery demonstration.</span>`
           }
         </div>
         <div class="platform-toggle" role="group" aria-label="Simulated target platform">
@@ -1012,10 +1012,11 @@ function renderBarrettIntuition(): string {
         </article>
         <article class="barrett-col barrett-col--safe">
           <h4>Patched · multiply + shift</h4>
-          <code class="barrett-instr">t = ((2&middot;w + 1664) <span class="cool">&times; ${formatInteger(BARRETT_INV_Q)}) &gt;&gt; 32</span></code>
+          <code class="barrett-instr">t = floor((2&middot;w + 1664) <span class="cool">&times; ${formatInteger(BARRETT_INV_Q)} / 2&sup3;&sup2;</span>)</code>
           <p class="barrett-note"><span class="barrett-tag barrett-tag--safe">modeled fixed cost</span> The model assigns the same cost across numerators.</p>
         </article>
       </div>
+      <p class="barrett-flatline">The browser computes the high part of the full product with <code>Math.floor(product / 2 ** 32)</code>. A JavaScript Number shift uses only 32 bits and treats a shift of 32 as a shift of zero.</p>
       <p class="barrett-flatline">The quotient <code>t</code> is intermediate. One-bit compression returns <code>t mod 2</code>. For example, coefficient 2497 gives <code>t = 2</code> and output bit 0.</p>
       ${renderFlatCostBands(dividend)}
       <p class="barrett-flatline">The model collapses every band to a single cost. The arithmetic check confirms equivalence on the supported inputs. Release review must inspect and test the compiled implementation on its target. Use the <a href="${import.meta.env.BASE_URL}compiler-evidence-worksheet.md">compiled-code evidence worksheet</a> to record one build and its limits.</p>

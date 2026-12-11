@@ -114,11 +114,9 @@ export function polyCompressVulnerable(
 }
 
 /**
- * PATCHED: poly_tomsg using Barrett reduction (constant-time).
- * Replaces `x / q` with `(x * BARRETT_INV) >> 32`.
- * Cycle count is FIXED regardless of input — the exact constant is illustrative
- * (see `patchedCycles` in timing-model.ts); the point is only that it is one
- * number that the operand cannot move.
+ * PATCHED: poly_tomsg using a multiply by a reciprocal and a scale by 2^32.
+ * Floor division by 2^32 takes the high bits without truncating the product.
+ * The simulator assigns a fixed cost for these operations (see patchedCycles).
  */
 export function polyTomsgPatched(
   coeffs: Int16Array,

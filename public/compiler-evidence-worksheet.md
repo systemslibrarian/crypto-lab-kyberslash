@@ -2,6 +2,8 @@
 
 Use public classroom inputs and a local build of the defensive replacement. Predict the output first. For the displayed multiply-and-shift form, try the public coefficients 200, 1000 and 2497. The intermediate quotients are 0, 1 and 2. The final one-bit compression results are 0, 1 and 0 after reducing the quotients modulo 2. Use the supported domain 0–3328 and check against FIPS 203 §4.2.1, Eq. (4.7). Record the inputs and outputs independently of the browser trace.
 
+For coefficient 2497, the product in the classroom formula is 6,658 × 1,290,168 = 8,589,938,544. Take the floor after dividing by 2³² to get 2. To keep the full product in JavaScript, use the displayed `Math.floor(product / 2 ** 32)` operation on these classroom integers. A Number right shift first reduces its operand to 32 bits and masks the shift count.
+
 | Field | Record for one build |
 | --- | --- |
 | Source | Repository revision and function reviewed |

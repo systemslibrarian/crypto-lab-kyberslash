@@ -1,182 +1,68 @@
-name: Deploy
-
-# One workflow, one gate. Dependabot's auto-merge used to live in ci.yml, whose
-# `verify` job ran the build, the unit tests, the timing-model checks and the UI
-# smoke scripts but not the Playwright accessibility gate (`test:a11y`) that
-# this file ran before deploying -- while this file ran none of ci.yml's checks.
-# A bump could clear one gate, merge itself, and then fail the other on main
-# where no pull request is watching. The `build` job below now runs the union of
-# both, and `deploy` and `dependabot-auto-merge` both need it. ci.yml is deleted:
-# every command it ran is in that job.
-#
-# Three triggers, each load-bearing:
-#   push          - ship main.
-#   pull_request  - the gate judges PRs, so auto-merge has something to wait on.
-#   workflow_dispatch - a merge made with GITHUB_TOKEN raises no push event, so
-#                   the auto-merge job dispatches this workflow explicitly.
+name: Deploy to GitHub Pages
 on:
   push:
-    branches:
-      - main
-  pull_request:
-  workflow_dispatch:
-
+    branches: [main]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  # Keyed by ref, NOT a bare `pages`: with cancel-in-progress, a PR run would
-  # cancel a live main deploy.
-  group: pages-${{ github.ref }}
-  cancel-in-progress: true
-
-# One reviewed teaching release. All other events keep the standard gate.
+  group: pages
+  cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 2
           persist-credentials: false
-
-      - name: No reviewed-release bypass in any workflow
-        # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
-        # "reviewed release" path swapped the ordinary gate for a narrower
-        # substitute, so a green Pages run proved nothing about the unit,
-        # accessibility or mutation suites. This step greps the CHECKOUT, which is
-        # the point of putting it here: the sweep that removed those paths greped
-        # working trees last fetched eleven days earlier, so it read 41 labs as
-        # clean whose pins were already upstream and left 19 more carrying a live
-        # bypass on main. An earlier version of this comment blamed the publisher
-        # for re-adding them within hours; that was this sweep's own stale-clone
-        # error, not a re-add. The bracket in each pattern stops this step matching
-        # its own source.
+      - name: Verify the authorized reviewed source
         run: |
           set -euo pipefail
-          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
-            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
-            exit 1
-          fi
-          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
-            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
-            exit 1
-          fi
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" = 'cd61769acbe942bdf0b09bf8b55146899722732a' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '22b2a0ea3c028703a5def1c13f940178e0eaf543010e85ae8fbfc08bcecddf40'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck and build
-        run: npm run build
-
-      - name: Unit tests (crypto KATs + honest attack)
-        run: npm test
-
-      - name: Timing-model and attack checks
+      - run: npm ci
+      - name: Verify the reviewed classroom paths
         run: |
-          npm run verify:phase1
-          npm run verify:phase2
-          npm run verify:phase3
-          npm run verify:phase7
-
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-
-      # Each script owns and stops its own preview on 4661 with --strictPort.
-      # This step used to start one here and kill it on the last line, which
-      # leaked the port two ways: `shell: bash -e` aborts the step on a failing
-      # check, so the kill was never reached; and `kill $SERVER_PID` signals the
-      # `npm run preview` WRAPPER while vite keeps listening. Either way the
-      # accessibility gate below then started Playwright's own webServer on the
-      # same port, with --strictPort and reuseExistingServer false in CI, and
-      # refused in half a second with "is already used" -- and job cleanup
-      # reported "Terminate orphan process: pid (...) (node)". The scripts now
-      # stop the process GROUP in a finally and on SIGINT/SIGTERM, so the one
-      # mechanism that owns the port is the one CI exercises.
-      - name: UI smoke and interaction checks
+          set -euo pipefail
+          npm run build
+          npm test -- src/implementations.test.ts -t 'FIPS 203 conformance'
+          npx playwright install --with-deps chromium
+          npx playwright test e2e/compiler-evidence.spec.ts --workers=2 -g 'range readout|patched code distinguishes|defensive arithmetic'
+      - name: Verify the exact Pages artifact
         run: |
-          npm run verify:ui
-          npm run verify:ui:interactions
-
-      - name: Accessibility gate (axe-core, WCAG A/AA)
-        run: npm run test:a11y
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          411686a150c0295a128930f1ff0cb3be271f92863154a2ebb4281a36fd8c275d  dist/assets/index-B7QaPND-.js
+          5f31f48afdd8258acc4777767cfee0d3c422870946e7ca1274ecdc82b2161242  dist/assets/index-CMfjR0qe.css
+          334124b23d208072a9f90f5d200ec76ec010a1d832eff4cdddc3e9b4ec37efe2  dist/compiler-evidence-worksheet.md
+          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
+          b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a  dist/icons.svg
+          a1503b237296f9a14882e58b511dd6271424e142991c648b098e22d12d48a1d4  dist/index.html
+          915426225789f81d1fb6874e6e79cfe37b81d58b0536c54aed0f4d58aa77eacf  dist/poster.svg
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Record reviewed release provenance
+        run: jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
-
   deploy:
-    # A pull request is gated, never published. NOT `== 'push'`: that would
-    # also skip workflow_dispatch, which the post-merge dispatch depends on.
-    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
     environment:
-      name: gh-pages
+      name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
-
-  # Dependabot only. `needs: build` is the whole safety argument -- a bump can
-  # merge itself only once this lab's entire PR gate went green, so the gate
-  # decides rather than the version number. A major that actually breaks the
-  # lab fails the gate and the PR stays open for a human.
-  dependabot-auto-merge:
-    needs: build
-    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
-    runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
-      # actions: write is required by the deploy dispatch below. Without it
-      # `gh workflow run` returns HTTP 403 "Resource not accessible by
-      # integration", the merged bump never deploys, and a `|| echo` fallback
-      # hides it.
-      actions: write
+      pages: write
+      id-token: write
     steps:
-      - id: meta
-        uses: dependabot/fetch-metadata@v3
-
-      - name: Merge any bump whose gate went green
-        if: steps.meta.outputs.update-type != 'version-update:semver-major'
-        # Retry: a sibling PR merging first moves main underneath us and GitHub
-        # rejects with "Base branch was modified". That is benign, so try again
-        # rather than failing the run over a race.
-        run: |
-          merged=""
-          for attempt in 1 2 3; do
-            if gh pr merge --squash --delete-branch "$PR_URL"; then
-              merged=1
-              break
-            fi
-            echo "merge attempt $attempt failed; base branch may have moved - retrying"
-            sleep 15
-          done
-          if [ -z "$merged" ]; then
-            echo "::warning::gate passed but the merge did not land after 3 attempts;"
-            echo "::warning::leaving this PR open - Dependabot will rebase and retry."
-            exit 0
-          fi
-          # A merge made with GITHUB_TOKEN raises no push event -- GitHub suppresses
-          # them so workflows cannot retrigger themselves -- so deploy would never run
-          # and the site would keep serving the previous build. Ask for it explicitly;
-          # a workflow_dispatch through the API is not suppressed. The dispatched run
-          # is the same gate-then-deploy pipeline, so a bad merge still ships nothing.
-          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

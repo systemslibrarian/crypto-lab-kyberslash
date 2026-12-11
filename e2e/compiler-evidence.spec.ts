@@ -123,3 +123,24 @@ test('the paired timing plots use the same vertical scale as the overlay', async
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the defensive arithmetic explains full-width products and the tour labels each path', async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#exhibit-1');
+  const exhibit = page.locator('#exhibit-1');
+  await expect(exhibit.locator('.barrett-col--safe')).toContainText('floor((2·w + 1664) × 1,290,168 / 2³²)');
+  await expect(exhibit.locator('.barrett')).toContainText('Math.floor(product / 2 ** 32)');
+  await expect(exhibit.locator('.barrett')).toContainText('A JavaScript Number shift uses only 32 bits');
+  await expect(page.locator('.hero-cta-hint')).toContainText('returns to the vulnerable model for the recovery demonstration');
+
+  const href = await exhibit.getByRole('link', { name: 'compiled-code evidence worksheet' }).getAttribute('href');
+  expect(href).toBeTruthy();
+  const worksheet = await request.get(new URL(href!, page.url()).href);
+  await expect(worksheet).toBeOK();
+  const worksheetText = await worksheet.text();
+  expect(worksheetText).toContain('8,589,938,544');
+  expect(worksheetText).toContain('keep the full product');
+  const scan = await new AxeBuilder({ page }).include('#exhibit-1 .barrett')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

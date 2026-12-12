@@ -755,26 +755,26 @@ async function startAttack(): Promise<void> {
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   }
 
-  state.attackRunning = false;
-  if (state.attackMode === 'vulnerable') {
-    if (state.attackState.currentCoefficient === state.attackSecret.coeffs.length) {
-      pushLog('success', `Run complete · ${state.attackState.queries} queries used · key fully recovered`);
-    } else if (state.attackStopRequested) {
-      pushLog('warning', `Run halted at ${state.attackState.currentCoefficient}/${state.attackSecret.coeffs.length}`);
-    } else {
-      pushLog(
-        'warning',
-        `Query budget exhausted at ${state.attackState.currentCoefficient}/${state.attackSecret.coeffs.length}`,
-      );
-    }
-  } else {
-    pushLog('info', 'Patched model run finished — no modeled signal detected');
+  if (runId !== state.attackRunId) {
+    return;
   }
-  setStatusMessage(
-    state.attackMode === 'vulnerable'
-      ? `Attack run complete. Recovered ${state.attackState.recoveredBits} of ${state.attackState.totalBits} bits.`
-      : `Patched attack run complete. Recovered ${state.attackState.recoveredBits} bits.`,
-  );
+  state.attackRunning = false;
+  const revealed = state.attackState.currentCoefficient;
+  const total = state.attackSecret.coeffs.length;
+  const summary = `${revealed} of ${total} classroom coefficients revealed.`;
+  if (state.attackStopRequested) {
+    pushLog('warning', `Run halted at ${revealed}/${total}`);
+    setStatusMessage(`Simulation stopped. ${summary}`);
+  } else if (state.attackMode === 'patched') {
+    pushLog('info', 'Patched model run finished — no modeled signal detected');
+    setStatusMessage(`Patched simulation finished with no modeled signal. ${summary}`);
+  } else if (revealed === total) {
+    pushLog('success', `Run complete · ${state.attackState.queries} queries used · classroom model key fully recovered (${revealed}/${total} coefficients)`);
+    setStatusMessage(`Simulation complete. ${summary}`);
+  } else {
+    pushLog('warning', `Query budget exhausted at ${revealed}/${total}`);
+    setStatusMessage(`Simulation reached its query limit. ${summary}`);
+  }
   render('launch-attack');
 }
 

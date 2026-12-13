@@ -75,6 +75,7 @@ npm run dev
 - **Two-probe walkthrough** — one coefficient recovered in slow motion (probes `t=832`/`t=833` on Cortex-A7, `t=191`/`t=192` on Cortex-M4, the step crossing, the fast/slow truth table) so the mass recovery reads as "the same trick 768 times."
 - **Barrett in 30 seconds** — the vulnerable divide sits beside the patched multiply-and-shift, and the band graphic goes flat, because the patched model assigns one cost.
 - **Flip to patched** — the same dataset on the same axes; the vulnerable signal swings and the patched signal goes flat. The signature "aha" moment.
+- **Oscilloscope sample window** — the plots, means, ranges, distinct whole-cycle counts, and distribution summarize the latest 28 simulated pairs once the window fills. After the six starting pairs, running 100 more shows 28 of 106.
 - **Live recovery** — 768 coefficients reconstructed one by one, with a gold pill that confirms a verified match against the generated teaching secret.
 - **Two platforms** — toggle a simulated Cortex-A7 (Raspberry Pi 2) or Cortex-M4 and the mechanism itself changes: software `__divsi3` with a 20-cycle step at coefficient 833, versus hardware `udiv` with a 2-cycle step at coefficient 192. Same bug, different physics, much narrower signal.
 

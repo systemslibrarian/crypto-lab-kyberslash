@@ -1289,6 +1289,10 @@ function renderWhyDivisionLeaks(): string {
 
 function renderOscilloscope(): string {
   const visibleSamples = [...state.vulnerableSamples, ...state.patchedSamples];
+  const retainedPairs = state.patchedSamples.length;
+  const sampleWindow = retainedPairs === state.measurementIndex
+    ? `Showing all ${formatInteger(retainedPairs)} simulated measurement pairs.`
+    : `Showing the latest ${formatInteger(retainedPairs)} of ${formatInteger(state.measurementIndex)} simulated measurement pairs.`;
   const axisMin = Math.min(...visibleSamples);
   const axisMax = Math.max(...visibleSamples);
   const traceScale = { minimum: axisMin, range: Math.max(axisMax - axisMin, 1) };
@@ -1349,8 +1353,9 @@ function renderOscilloscope(): string {
         <button type="button" class="control" data-action="run-hundred" ${state.measuring ? 'disabled' : ''}>Run 100 measurements</button>
         <button type="button" class="control ghost" data-action="toggle-distribution" aria-pressed="${state.showDistribution}">${state.showDistribution ? 'Hide' : 'Show'} statistical distribution</button>
       </div>
-      ${visibleSamples.length ? `<p class="mini-note" id="trace-scale">The two traces share one vertical scale, about ${formatInteger(axisMin)} to ${formatInteger(axisMin + traceScale.range)} simulated cycles.</p>` : ''}
-      <div class="trace-grid"${visibleSamples.length ? ' role="group" aria-label="Modeled timing traces" aria-describedby="trace-scale"' : ''}>
+      ${visibleSamples.length ? `<p class="mini-note" id="trace-scale">The two traces share one vertical scale, about ${formatInteger(axisMin)} to ${formatInteger(axisMin + traceScale.range)} simulated cycles.</p>
+      <p class="mini-note" id="trace-window">${sampleWindow} The plots, means, ranges and distribution use these retained pairs.</p>` : ''}
+      <div class="trace-grid"${visibleSamples.length ? ' role="group" aria-label="Modeled timing traces" aria-describedby="trace-scale trace-window"' : ''}>
         <article class="trace-card trace-card--danger">
           <header>
             <p>VULNERABLE IMPLEMENTATION</p>
@@ -1361,6 +1366,7 @@ function renderOscilloscope(): string {
           <footer>
             <span>Mean: ${formatInteger(vulnerableStats.value)} cycles</span>
             <span>Range (max − min): ${formatInteger(vulnerableRange)} cycles</span>
+            <span>Distinct whole-cycle values: ${formatInteger(new Set(state.vulnerableSamples.map(Math.round)).size)}</span>
           </footer>
         </article>
         <article class="trace-card trace-card--safe">
@@ -1373,6 +1379,7 @@ function renderOscilloscope(): string {
           <footer>
             <span>Mean: ${formatInteger(patchedStats.value)} cycles</span>
             <span>Range (max − min): ${formatInteger(patchedRange)} cycles</span>
+            <span>Distinct whole-cycle values: ${formatInteger(new Set(state.patchedSamples.map(Math.round)).size)}</span>
           </footer>
         </article>
       </div>

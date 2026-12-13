@@ -36,6 +36,43 @@ test('measurement labels advance and the flat trace stays scoped to the model', 
   await expect(latest).toContainText('Decapsulation 6:');
 });
 
+test('the oscilloscope identifies the sample window used for its statistics', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#exhibit-2');
+  const exhibit = page.locator('#exhibit-2');
+  const traces = exhibit.getByRole('group', { name: 'Modeled timing traces' });
+  const window = exhibit.locator('#trace-window');
+  await expect(window).toContainText('Showing all 6 simulated measurement pairs.');
+
+  await exhibit.getByRole('button', { name: 'Run 100 measurements' }).press('Enter');
+  await expect(exhibit).toHaveAttribute('aria-busy', 'false');
+  await expect(window).toContainText('Showing the latest 28 of 106 simulated measurement pairs.');
+  await expect(traces).toHaveAccessibleDescription(/latest 28 of 106.*means, ranges and distribution/);
+  const plottedTraces = traces.locator('polyline');
+  await expect(plottedTraces).toHaveCount(2);
+  for (const trace of await plottedTraces.all()) {
+    const points = await trace.getAttribute('points');
+    expect(points?.trim().split(/\s+/)).toHaveLength(28);
+  }
+
+  await exhibit.getByRole('button', { name: 'Show statistical distribution' }).press('Enter');
+  const histogram = exhibit.getByRole('img', { name: /^Shared modeled-cycle bins/ });
+  const description = await histogram.getAttribute('aria-label');
+  const bins = [...(description ?? '').matchAll(/vulnerable (\d+), patched (\d+)/g)];
+  expect(bins.reduce((sum, bin) => sum + Number(bin[1]), 0)).toBe(28);
+  expect(bins.reduce((sum, bin) => sum + Number(bin[2]), 0)).toBe(28);
+  expect(bins.filter(bin => Number(bin[2]) > 0)).toHaveLength(1);
+  await expect(traces.locator('.trace-card--safe footer')).toContainText('Distinct whole-cycle values: 1');
+  const scan = await new AxeBuilder({ page }).include('#exhibit-2')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  const otherTarget = page.getByRole('button', { name: 'Cortex-M4', exact: true });
+  await otherTarget.press('Enter');
+  await expect(window).toContainText('Showing all 6 simulated measurement pairs.');
+  await expect(otherTarget).toBeFocused();
+});
+
 test('patched code distinguishes arithmetic from target timing evidence', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');

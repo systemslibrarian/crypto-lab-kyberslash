@@ -1814,6 +1814,11 @@ function renderLessons(): string {
           <h3>What "responsible disclosure" actually looked like</h3>
           <p>The pq-crystals reference code was patched for KyberSlash1 on 1 December 2023, two weeks before the issue went public — but that is where the tidy version ends. KyberSlash2 was reported and patched on the day it was announced, and downstream libraries were fixed over the following weeks and months, in the open. This lab teaches the failure mode and the fix; it is not a guide to attacking maintained libraries.</p>
         </article>
+        <article class="callout neutral">
+          <h3>CPU frequency can leak, too</h3>
+          <p>KyberSlash is about division instructions that take different numbers of cycles. With Hertzbleed, the CPU can change its clock speed in response to activity, so even code that takes the same number of cycles can take different amounts of wall-clock time.</p>
+          <p>In their <a href="https://opencryptology.org/2026/3259">8 December 2026 preprint (IACR ePrint 2026/3259)</a>, Yu et al. report experimental key recovery against ML-KEM&rsquo;s inner public-key decryption routine with standard ciphertext compression in place. Whether the result carries over to full ML-KEM decapsulation, which adds a re-encryption check, remains open in the paper. This browser lab models division timing; it does not measure CPU frequency leakage.</p>
+        </article>
       </div>
       <div class="crosslinks">
         <p class="kicker kicker--sub">Crypto Lab suite</p>

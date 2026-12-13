@@ -883,16 +883,62 @@ function exportSamples(): void {
     analysis,
   };
 
+  downloadJson(`kyberslash-${state.attackMode}-samples.json`, payload);
+  setStatusMessage(`Exported ${state.attackMode} timing samples.`);
+}
+
+function downloadJson(filename: string, payload: object): void {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `kyberslash-${state.attackMode}-samples.json`;
+  anchor.download = filename;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
   URL.revokeObjectURL(url);
-  setStatusMessage(`Exported ${state.attackMode} timing samples.`);
+}
+
+function summarizeModeledCycles(values: number[]) {
+  const counts = new Map<number, number>();
+  for (const value of values) {
+    const cycles = Math.round(value);
+    counts.set(cycles, (counts.get(cycles) ?? 0) + 1);
+  }
+  const distribution = [...counts]
+    .sort(([first], [second]) => first - second)
+    .map(([cycles, count]) => ({ cycles, count }));
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  return {
+    count: values.length,
+    meanCycles: measurementSummary(values).value,
+    minCycles: minimum,
+    maxCycles: maximum,
+    rangeCycles: maximum - minimum,
+    distinctWholeCycleValues: distribution.length,
+    wholeCycleCounts: distribution,
+  };
+}
+
+function exportOscilloscopeSummary(): void {
+  const retainedPairs = state.patchedSamples.length;
+  if (state.measuring || retainedPairs === 0) return;
+
+  downloadJson(`kyberslash-${state.platform}-oscilloscope.json`, {
+    evidence: 'Simulated oscilloscope costs. No hardware timing measurements.',
+    targetModel: PLATFORM_LABELS[state.platform],
+    windowLimit: TRACE_LIMIT,
+    wholeCycleRounding: 'Nearest integer, ties rounded up.',
+    totalPairs: state.measurementIndex,
+    retainedPairs,
+    firstPair: state.measurementIndex - retainedPairs + 1,
+    lastPair: state.measurementIndex,
+    vulnerable: summarizeModeledCycles(state.vulnerableSamples),
+    patched: summarizeModeledCycles(state.patchedSamples),
+  });
+  setStatusMessage(`Exported the oscilloscope summary for ${formatInteger(retainedPairs)} simulated measurement pairs.`);
+  render('export-oscilloscope-summary');
 }
 
 function measurementSummary(values: number[]): { value: number; stddev: number } {
@@ -1352,6 +1398,7 @@ function renderOscilloscope(): string {
         <button type="button" class="control" data-action="next-measurement" ${state.measuring ? 'disabled' : ''}>Next measurement</button>
         <button type="button" class="control" data-action="run-hundred" ${state.measuring ? 'disabled' : ''}>Run 100 measurements</button>
         <button type="button" class="control ghost" data-action="toggle-distribution" aria-pressed="${state.showDistribution}">${state.showDistribution ? 'Hide' : 'Show'} statistical distribution</button>
+        <button type="button" class="control ghost" data-action="export-oscilloscope-summary" aria-describedby="trace-window" ${state.measuring || retainedPairs === 0 ? 'disabled' : ''}>Export oscilloscope summary</button>
       </div>
       ${visibleSamples.length ? `<p class="mini-note" id="trace-scale">The two traces share one vertical scale, about ${formatInteger(axisMin)} to ${formatInteger(axisMin + traceScale.range)} simulated cycles.</p>
       <p class="mini-note" id="trace-window">${sampleWindow} The plots, means, ranges and distribution use these retained pairs.</p>` : ''}
@@ -1954,6 +2001,9 @@ app.addEventListener('click', (event) => {
       break;
     case 'run-hundred':
       void runMeasurementBatch(100, 'run-hundred');
+      break;
+    case 'export-oscilloscope-summary':
+      exportOscilloscopeSummary();
       break;
     case 'toggle-distribution':
       state.showDistribution = !state.showDistribution;

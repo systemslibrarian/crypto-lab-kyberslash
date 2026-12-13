@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test('range readout explains zero denominator without attributing timing spread to secrets', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -71,6 +72,75 @@ test('the oscilloscope identifies the sample window used for its statistics', as
   await otherTarget.press('Enter');
   await expect(window).toContainText('Showing all 6 simulated measurement pairs.');
   await expect(otherTarget).toBeFocused();
+});
+
+test('the oscilloscope exports only the current simulated window', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#exhibit-2');
+  const exhibit = page.locator('#exhibit-2');
+  const exportButton = exhibit.getByRole('button', { name: 'Export oscilloscope summary' });
+  await expect(exportButton).toBeVisible({ timeout: 5_000 });
+
+  async function downloadSummary() {
+    const pending = page.waitForEvent('download');
+    await exportButton.press('Enter');
+    const result = await pending;
+    await expect(exportButton).toBeFocused();
+    return JSON.parse(await readFile(await result.path(), 'utf8'));
+  }
+
+  const first = await downloadSummary();
+  expect(first).toMatchObject({ totalPairs: 6, retainedPairs: 6, firstPair: 1, lastPair: 6 });
+
+  await exhibit.getByRole('button', { name: 'Run 100 measurements' }).press('Enter');
+  await expect(exhibit).toHaveAttribute('aria-busy', 'false');
+  await expect(exportButton).toHaveAccessibleDescription(/latest 28 of 106/);
+  await exhibit.getByRole('button', { name: 'Show statistical distribution' }).press('Enter');
+  const report = await downloadSummary();
+  expect(Object.keys(report).sort()).toEqual([
+    'evidence', 'firstPair', 'lastPair', 'patched', 'retainedPairs', 'targetModel',
+    'totalPairs', 'vulnerable', 'wholeCycleRounding', 'windowLimit',
+  ]);
+  expect(report).toMatchObject({
+    evidence: 'Simulated oscilloscope costs. No hardware timing measurements.',
+    totalPairs: 106, retainedPairs: 28, firstPair: 79, lastPair: 106, windowLimit: 28,
+    patched: { count: 28, minCycles: 4128, maxCycles: 4128, rangeCycles: 0,
+      distinctWholeCycleValues: 1, wholeCycleCounts: [{ cycles: 4128, count: 28 }] },
+  });
+  await expect(page.locator('.sr-only[role="status"]')).toContainText('28 simulated measurement pairs');
+
+  const histogram = exhibit.getByRole('img', { name: /^Shared modeled-cycle bins/ });
+  const label = await histogram.getAttribute('aria-label');
+  const bins = [...(label ?? '').matchAll(/(\d+)(?:–(\d+))? cycles: vulnerable (\d+), patched (\d+)/g)];
+  expect(bins).toHaveLength(10);
+  for (const [path, countIndex] of [['vulnerable', 3], ['patched', 4]] as const) {
+    const { count, minCycles, maxCycles, distinctWholeCycleValues, wholeCycleCounts } = report[path];
+    const values = wholeCycleCounts.map(({ cycles }: { cycles: number }) => cycles);
+    expect(values).toHaveLength(distinctWholeCycleValues);
+    expect(Math.min(...values)).toBe(Math.round(minCycles));
+    expect(Math.max(...values)).toBe(Math.round(maxCycles));
+    const counts = new Map<number, number>(wholeCycleCounts.map(({ cycles, count }: { cycles: number; count: number }) => [cycles, count]));
+    expect([...counts.values()].reduce((sum, count) => sum + count, 0)).toBe(28);
+    expect(count).toBe(28);
+    for (const bin of bins) {
+      const minimum = Number(bin[1]);
+      const maximum = Number(bin[2] ?? bin[1]);
+      const count = [...counts].reduce((sum, [cycles, count]) =>
+        cycles >= minimum && cycles <= maximum ? sum + count : sum, 0);
+      expect(count).toBe(Number(bin[countIndex]));
+    }
+  }
+
+  await page.getByRole('button', { name: 'Cortex-M4', exact: true }).press('Enter');
+  const switched = await downloadSummary();
+  expect(switched).toMatchObject({
+    totalPairs: 6, retainedPairs: 6, firstPair: 1, lastPair: 6,
+    patched: { wholeCycleCounts: [{ cycles: 1824, count: 6 }] },
+  });
+  expect(switched.targetModel).not.toBe(first.targetModel);
+  const scan = await new AxeBuilder({ page }).include('#exhibit-2')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('patched code distinguishes arithmetic from target timing evidence', async ({ page, request }) => {

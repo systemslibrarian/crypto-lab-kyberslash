@@ -501,7 +501,7 @@ function renderFlipOverlay(): string {
       <header class="flip-header">
         <span class="flip-eyebrow">Signature moment</span>
         <h3>Flip to patched · same dataset, same axes</h3>
-        <p class="flip-sub">${pairs} matched simulated decapsulations. Same coefficient vectors. One Y-axis. ${state.flipMode === 'after' ? 'The patched trace is flat by design in this model.' : 'The vulnerable model varies with its assigned division costs.'}</p>
+        <p class="flip-sub">${pairs} matched simulated polynomial-to-message conversions. Same coefficient vectors. One Y-axis. ${state.flipMode === 'after' ? 'The patched trace is flat by design in this model.' : 'The vulnerable model varies with its assigned division costs.'}</p>
       </header>
       <div class="flip-controls" role="group" aria-label="Toggle implementation on overlay">
         <button type="button" class="chip ${state.flipMode === 'before' ? 'is-active' : ''}" data-action="flip-before" aria-pressed="${state.flipMode === 'before'}">Vulnerable path</button>
@@ -577,7 +577,7 @@ function latestMeasurements(values: number[]): string {
   return values
     .slice(-5)
     .reverse()
-    .map((value, index) => `<li>Decapsulation ${state.measurementIndex - index}: <strong>${formatInteger(value)}</strong> cycles</li>`)
+    .map((value, index) => `<li>Conversion ${state.measurementIndex - index}: <strong>${formatInteger(value)}</strong> cycles</li>`)
     .join('');
 }
 
@@ -829,7 +829,7 @@ async function runTour(): Promise<void> {
   if (!guard()) return endTour('Tour stopped.');
 
   state.flipMode = 'after';
-  setStatusMessage('Tour · flipping to patched — same dataset, signal vanishes.');
+  setStatusMessage('Tour · same inputs. The patched conversion has a fixed cost in this model.');
   render();
   await tourDelay(2800);
   if (!guard()) return endTour('Tour stopped.');
@@ -926,7 +926,8 @@ function exportOscilloscopeSummary(): void {
   if (state.measuring || retainedPairs === 0) return;
 
   downloadJson(`kyberslash-${state.platform}-oscilloscope.json`, {
-    evidence: 'Simulated oscilloscope costs. No hardware timing measurements.',
+    evidence: 'Simulated polynomial-to-message conversion costs. No hardware timing measurements.',
+    operation: 'Kyber poly_tomsg',
     targetModel: PLATFORM_LABELS[state.platform],
     windowLimit: TRACE_LIMIT,
     wholeCycleRounding: 'Nearest integer, ties rounded up.',
@@ -1375,6 +1376,7 @@ function renderOscilloscope(): string {
       <div class="section-heading">
         <p class="kicker">Exhibit 2 of 5</p>
         <h2>The oscilloscope</h2>
+        <p>Each pair runs the same coefficient vector through two models of Kyber’s polynomial-to-message conversion (<code>poly_tomsg</code>). A full KEM decapsulation includes other steps beyond this conversion.</p>
       </div>
       ${renderTryThis(1)}
       ${renderWhyDivisionLeaks()}

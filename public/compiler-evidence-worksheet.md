@@ -4,7 +4,7 @@ Use public classroom inputs and a local build of the defensive replacement. Pred
 
 For coefficient 2497, the product in the classroom formula is 6,658 × 1,290,168 = 8,589,938,544. Take the floor after dividing by 2³² to get 2. To keep the full product in JavaScript, use the displayed `Math.floor(product / 2 ** 32)` operation on these classroom integers. A Number right shift first reduces its operand to 32 bits and masks the shift count.
 
-Use **Export oscilloscope summary** in Exhibit 2 to save a simulation record. After one batch of 100 from the starting six pairs, predict that the summary will include pairs 79 through 106. Check that each path’s frequency counts sum to 28 and that the assigned fixed-cost path has one whole-cycle value. Keep this record with the simulation exercise. Mark physical timing “unmeasured” in the build worksheet until you have target measurements.
+Use **Export oscilloscope summary** in Exhibit 2 to save a simulation record. Check that the record identifies the modeled operation as Kyber’s polynomial-to-message conversion (<code>poly_tomsg</code>). After one batch of 100 from the starting six pairs, predict that the summary will include pairs 79 through 106. Check that each path’s frequency counts sum to 28 and that the assigned fixed-cost path has one whole-cycle value. Keep this record with the simulation exercise. Mark physical timing “unmeasured” in the build worksheet until you have target measurements.
 
 | Field | Record for one build |
 | --- | --- |

@@ -27,14 +27,17 @@ test('measurement labels advance and the flat trace stays scoped to the model', 
   const latest = exhibit.locator('.trace-card--safe .trace-list li').first();
   await expect(exhibit.locator('.why-leak-flat-note')).toContainText('This simulation assigns a fixed cost');
   await expect(exhibit.locator('.why-leak-flat-note')).toContainText('the emitted instructions and the target processor');
-  await expect(latest).toContainText('Decapsulation 6:');
+  await expect(exhibit.locator('.section-heading')).toContainText('poly_tomsg');
+  await expect(exhibit.locator('.section-heading')).toContainText('A full KEM decapsulation includes other steps');
+  await expect(exhibit.locator('.flip-sub')).toContainText('6 matched simulated polynomial-to-message conversions');
+  await expect(latest).toContainText('Conversion 6:');
   await exhibit.getByRole('button', { name: 'Next measurement' }).click();
-  await expect(latest).toContainText('Decapsulation 7:');
+  await expect(latest).toContainText('Conversion 7:');
   await exhibit.getByRole('button', { name: 'Run 100 measurements' }).click();
   await expect(exhibit).toHaveAttribute('aria-busy', 'false');
-  await expect(latest).toContainText('Decapsulation 107:');
+  await expect(latest).toContainText('Conversion 107:');
   await page.getByRole('button', { name: 'Cortex-M4', exact: true }).click();
-  await expect(latest).toContainText('Decapsulation 6:');
+  await expect(latest).toContainText('Conversion 6:');
 });
 
 test('the oscilloscope identifies the sample window used for its statistics', async ({ page }) => {
@@ -98,11 +101,12 @@ test('the oscilloscope exports only the current simulated window', async ({ page
   await exhibit.getByRole('button', { name: 'Show statistical distribution' }).press('Enter');
   const report = await downloadSummary();
   expect(Object.keys(report).sort()).toEqual([
-    'evidence', 'firstPair', 'lastPair', 'patched', 'retainedPairs', 'targetModel',
+    'evidence', 'firstPair', 'lastPair', 'operation', 'patched', 'retainedPairs', 'targetModel',
     'totalPairs', 'vulnerable', 'wholeCycleRounding', 'windowLimit',
   ]);
   expect(report).toMatchObject({
-    evidence: 'Simulated oscilloscope costs. No hardware timing measurements.',
+    evidence: 'Simulated polynomial-to-message conversion costs. No hardware timing measurements.',
+    operation: 'Kyber poly_tomsg',
     totalPairs: 106, retainedPairs: 28, firstPair: 79, lastPair: 106, windowLimit: 28,
     patched: { count: 28, minCycles: 4128, maxCycles: 4128, rangeCycles: 0,
       distinctWholeCycleValues: 1, wholeCycleCounts: [{ cycles: 4128, count: 28 }] },
@@ -224,7 +228,7 @@ test('the paired timing plots use the same vertical scale as the overlay', async
       await expect(traces.locator(`.trace-card--${card} polyline`)).toHaveAttribute('points', points!);
     }
     await exhibit.getByRole('button', { name: 'Next measurement' }).click();
-    await expect(traces.locator('.trace-card--safe .trace-list li').first()).toContainText('Decapsulation 7:');
+    await expect(traces.locator('.trace-card--safe .trace-list li').first()).toContainText('Conversion 7:');
   }
   const scan = await new AxeBuilder({ page }).include('#exhibit-2 .trace-grid')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

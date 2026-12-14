@@ -45,7 +45,7 @@ Step through a side-by-side oscilloscope where the vulnerable trace swings with 
 
 Use the [compiled-code evidence worksheet](public/compiler-evidence-worksheet.md) to record build provenance and distinguish arithmetic, emitted-code, and timing evidence.
 
-In Exhibit 2, **Export oscilloscope summary** saves the selected target model, the retained measurement range, and the count, mean, minimum, maximum, and frequency of each displayed whole-cycle value for both paths. The means and extrema use the underlying simulated costs before display rounding. Start a batch or switch targets to see which measurement window the next export describes.
+Exhibit 2 compares two models of Kyber’s polynomial-to-message conversion (<code>poly_tomsg</code>) on the same input vector. A full KEM decapsulation includes additional operations. **Export oscilloscope summary** identifies the modeled operation and saves the selected target model, the retained measurement range, and the count, mean, minimum, maximum, and frequency of each displayed whole-cycle value for both paths. The means and extrema use the underlying simulated costs before display rounding. Start a batch or switch targets to see which measurement window the next export describes.
 
 ## How to Run Locally
 

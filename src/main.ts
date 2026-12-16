@@ -1017,7 +1017,7 @@ function renderHero(): string {
         <div class="hero-notes">
           <span class="pill pill--danger">KyberSlash1: PKE decryption / poly_tomsg</span>
           <span class="pill pill--danger">KyberSlash2: PKE encryption / poly_compress &mdash; exploited via re-encryption inside decapsulation</span>
-          <span class="pill pill--safe">Reference code patched 1 Dec 2023 &middot; public 15 Dec 2023</span>
+          <span class="pill pill--safe">December 2023 reference patches. KyberSlash1 on the 1st (public on the 15th). KyberSlash2 on the 30th (public the same day).</span>
         </div>
       </div>
     </section>`;

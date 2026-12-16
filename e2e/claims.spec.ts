@@ -327,6 +327,9 @@ test('exhibit 3 — a model signal always has samples behind its decision', asyn
 test('teaching scope — model controls separate samples from release assurance', async ({ page }) => {
   await page.goto('.');
   await expect(page.locator('.cl-hero-desc')).toContainText('reduced 768-coefficient teaching secret');
+  const patches = page.locator('.hero-notes .pill--safe');
+  await expect(patches).toContainText('KyberSlash1 on the 1st (public on the 15th)');
+  await expect(patches).toContainText('KyberSlash2 on the 30th (public the same day)');
   await expect(page.locator('.analysis-box strong')).toHaveText('Waiting for model samples');
   await page.getByRole('button', { name: 'Patched path', exact: true }).click();
   await expect(page.locator('.analysis-box strong')).toHaveText('Waiting for model samples');

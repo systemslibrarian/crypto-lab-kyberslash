@@ -1269,16 +1269,16 @@ function renderFlatCostBands(markerDividend: number): string {
   const markerX = toX(markerDividend);
   return `
     <figure class="bands-figure">
-      <figcaption class="bands-caption">Patched path · one fixed cost across every numerator (${escapeHtml(PLATFORM_LABELS[state.platform])})</figcaption>
-      <div class="bands-track bands-track--flat" role="img" aria-label="The same numerator number line under Barrett reduction: every band costs the same fixed number of cycles, so the numerator ${formatInteger(markerDividend)} no longer changes the timing">
+      <figcaption class="bands-caption">Patched path · fixed modeled cost (${escapeHtml(PLATFORM_LABELS[state.platform])})</figcaption>
+      <div class="bands-track bands-track--flat" role="img" aria-label="Patched numerator number line. Every numerator receives the same assigned cost in this simulation. The current numerator is ${formatInteger(markerDividend)}.">
         ${segments}
         ${renderUnreachableScrims()}
         <div class="band-marker band-marker--flat" style="left:${markerX.toFixed(2)}%">
           <span class="band-marker-dot"></span>
-          <span class="band-marker-tag">numerator ${formatInteger(markerDividend)} → ${flat} cyc (fixed)</span>
+          <span class="band-marker-tag">numerator ${formatInteger(markerDividend)} → ${flat} modeled cycles</span>
         </div>
       </div>
-      <p class="bands-source"><span class="bands-source-label">Illustrative</span> the paper does not benchmark the patched routine, so the exact constant here is invented. Zero spread is intentional in this model. Other instructions, paths, compiler choices and hardware effects require separate evidence.</p>
+      <p class="bands-source"><span class="bands-source-label">Illustrative</span> The fixed cost is an input to this model. Hardware timing needs separate evidence for the instructions, paths and build being assessed.</p>
     </figure>`;
 }
 
@@ -1421,7 +1421,7 @@ function renderOscilloscope(): string {
         <article class="trace-card trace-card--safe">
           <header>
             <p>PATCHED IMPLEMENTATION</p>
-            <strong>Barrett reduction, fixed cost</strong>
+            <strong>Barrett reduction, fixed modeled cost</strong>
           </header>
           ${createPolyline(state.patchedSamples, 'safe', traceScale)}
           <ul class="trace-list">${latestMeasurements(state.patchedSamples)}</ul>

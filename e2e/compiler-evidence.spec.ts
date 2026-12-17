@@ -21,6 +21,23 @@ test('range readout explains zero denominator without attributing timing spread 
   expect(scan.violations).toEqual([]);
 });
 
+test('the patched number line identifies an assigned cost on both targets', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#exhibit-1');
+  const figure = page.locator('.bands-figure').filter({ has: page.locator('.bands-track--flat') });
+  for (const target of ['Cortex-A7', 'Cortex-M4']) {
+    await page.getByRole('button', { name: target, exact: true }).press('Enter');
+    await expect(figure.locator('figcaption')).toContainText('Patched path · fixed modeled cost');
+    await expect(figure.locator('figcaption')).toContainText(target);
+    await expect(figure.getByRole('img')).toHaveAccessibleName(/every numerator receives the same assigned cost in this simulation/i);
+    await expect(figure.locator('.bands-source')).toContainText('Hardware timing needs separate evidence');
+    await expect(page.locator('#exhibit-2 .trace-card--safe header')).toContainText('Barrett reduction, fixed modeled cost');
+  }
+  const scan = await new AxeBuilder({ page }).include('.barrett').include('#exhibit-2 .trace-card--safe')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('measurement labels advance and the flat trace stays scoped to the model', async ({ page }) => {
   await page.goto('./');
   const exhibit = page.locator('#exhibit-2');

@@ -1661,7 +1661,7 @@ function renderMeterStackInner(): string {
             <p class="meter-label">Simulated elapsed time</p>
             <div class="meter meter--cyan" aria-hidden="true"><span style="width:${progress}%"></span></div>
             <small>${formatDecimal(state.attackState.queries / MODELLED_DECAPS_PER_MINUTE, 1)} minutes at an assumed ${formatInteger(MODELLED_DECAPS_PER_MINUTE)} decapsulations per minute</small>
-            <small>The classroom rate rounds the paper&rsquo;s Cortex-M4 end-to-end observation, which included serial transfers (&sect;6.2.1). The same assumed rate applies to both modeled targets. The elapsed time is a classroom conversion of the simulated query count.</small>
+            <small>The classroom rate rounds the paper&rsquo;s Cortex-M4 end-to-end observation of 6,144 decapsulations in about four minutes, which included serial transfers (&sect;6.2.1). The same assumed rate applies to both modeled targets. The elapsed time is a classroom conversion of the simulated query count, not a prediction of real attack time; the field result above reports a measured attack.</small>
           </div>`;
 }
 

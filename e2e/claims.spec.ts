@@ -257,14 +257,21 @@ test('exhibit 3 — the vulnerable run recovers all 768 coefficients and verifie
   expect(zero).toBeGreaterThan(0);
 
   // Meters: the recovery meter counts COEFFICIENTS, because the reduced secret
-  // is three-valued — 2 bits apiece would claim 1,536 bits for about 1,213 —
-  // and the run stayed inside its budget.
+  // is three-valued — 2 bits apiece would claim 1,536 bits of entropy, while
+  // 3^768 sequences carry at most 768·log2(3) ≈ 1,217.25 (about 1,213 under the
+  // lab's non-uniform sampling) — and the run stayed inside its budget.
   const meters = await allTextOf(page.locator('.meter-block'));
   const recovered = meters.find((m) => m.includes('Coefficients recovered'))!;
   const counts = recovered.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!;
   expect(Number(counts[1])).toBe(Number(counts[2]));
   expect(Number(counts[2])).toBe(total);
-  expect(recovered).toContain('about 1,213 bits, not 1,536');
+  expect(recovered).toContain(`There are 3${total} possible sequences`);
+  const statedBits = Number(recovered.replace(/,/g, '').match(/at most ([\d.]+) bits of entropy/)![1]);
+  expect(statedBits).toBe(Math.round(total * Math.log2(3) * 100) / 100);
+  expect(statedBits).toBeLessThan(2 * total);
+  expect(recovered).toContain('reached only if all sequences are equally likely');
+  expect(recovered).toContain('two storage bits per coefficient');
+  expect(recovered).not.toMatch(/1,?536 bits/);
   expect(meters.join(' ')).not.toContain('Bits recovered');
   const queries = meters.find((m) => m.includes('Queries sent'))!.replace(/,/g, '').match(/(\d+) \/ (\d+)/)!;
   expect(Number(queries[1])).toBeLessThanOrEqual(Number(queries[2]));
@@ -355,8 +362,15 @@ test('exhibit 3 — the simulated clock names the rate it assumes, and applies i
   await expect(clock).toContainText('at an assumed 1,500 decapsulations per minute');
   await expect(clock).toContainText('6,144 decapsulations in about four minutes');
   await expect(clock).toContainText('\u00a76.2.1');
-  await expect(clock).toContainText('does not change with the selected target');
+  await expect(clock).toContainText('The same assumed rate applies to both modeled targets');
   await expect(clock).toContainText('not a prediction of real attack time');
+  // "Both modeled targets" is checked, not taken on trust: switching the
+  // simulated target leaves the clock's text unchanged.
+  const clockBefore = await textOf(clock);
+  for (const action of ['set-platform-m4', 'set-platform-a7']) {
+    await page.locator(`[data-action="${action}"]`).click();
+    expect(await textOf(clock)).toBe(clockBefore);
+  }
 
   // And the figure is that rate applied to this run's queries, not a free number.
   await page.locator('[data-action="speed-16"]').click();

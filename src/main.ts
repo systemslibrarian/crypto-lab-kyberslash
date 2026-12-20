@@ -996,7 +996,7 @@ function renderHero(): string {
           </div>
           <aside class="cl-hero-why" aria-label="Why it matters">
             <span class="cl-hero-why-label">WHY IT MATTERS</span>
-            <p class="cl-hero-why-text">Quantum computers already exist. Q-Day would require one able to break deployed public-key systems. A published Kyber implementation leaked timing information on a Raspberry Pi, an ordinary computer. ML-KEM standardization specifies the algorithm. Each implementation still needs its own timing and platform review.</p>
+            <p class="cl-hero-why-text">Quantum computers already exist. Fault tolerance keeps errors in check during a calculation. Q-Day would require enough capacity and speed to break a deployed public-key system in practice. A published Kyber implementation leaked timing information on a Raspberry Pi, an ordinary computer. ML-KEM standardization specifies the algorithm. Each implementation still needs its own timing and platform review.</p>
           </aside>
         </header>
         <div class="hero-cta" role="group" aria-label="Auto-tour controls">

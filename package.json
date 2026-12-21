@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run reading:check && tsc && vite build",
     "preview": "vite preview",
     "verify:phase1": "tsx scripts/verify-phase1.ts",
     "verify:phase2": "tsx scripts/verify-phase2.ts",
@@ -14,7 +14,9 @@
     "verify:ui": "node scripts/verify-ui.mjs",
     "verify:ui:interactions": "node scripts/verify-ui-interactions.mjs",
     "test": "vitest run",
-    "test:a11y": "playwright test"
+    "test:a11y": "playwright test",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

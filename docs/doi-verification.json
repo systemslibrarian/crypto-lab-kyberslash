@@ -1,0 +1,35 @@
+{
+  "checkedUtc": "2026-12-21T14:41:33.274928+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.1109/EuroSP.2018.00032",
+      "crossrefDoi": "10.1109/eurosp.2018.00032",
+      "title": "CRYSTALS - Kyber: A CCA-Secure Module-Lattice-Based KEM",
+      "crossrefTitle": [
+        "CRYSTALS - Kyber: A CCA-Secure Module-Lattice-Based KEM"
+      ],
+      "authors": [
+        "Joppe Bos",
+        "Léo Ducas",
+        "Eike Kiltz",
+        "Tancrède Lepoint",
+        "Vadim Lyubashevsky",
+        "John M. Schanck",
+        "Peter Schwabe",
+        "Gregor Seiler",
+        "Damien Stehlé"
+      ],
+      "year": 2018,
+      "publisher": "IEEE",
+      "venue": "2018 IEEE European Symposium on Security and Privacy, pp. 353–367",
+      "crossrefPages": "353-367",
+      "officialSource": "https://pq-crystals.org/kyber/resources.shtml",
+      "crossrefSource": "https://api.crossref.org/works/10.1109/EuroSP.2018.00032",
+      "catalogId": "CL233",
+      "catalogRowAtCheck": 339,
+      "citation": "Joppe Bos, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky, John M. Schanck, Peter Schwabe, Gregor Seiler, Damien Stehlé. CRYSTALS - Kyber: A CCA-Secure Module-Lattice-Based KEM. 2018 IEEE European Symposium on Security and Privacy, pp. 353–367, 2018.",
+      "editionNote": "The visible DOI cites the 2018 conference publication. The catalog identity records the 2017 ePrint 2017/634 version of the same titled work; editions are distinguished. Full byline follows the authors’ resource page, expanding Crossref’s abbreviated T. Lepoint."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "doi": "10.1109/EuroSP.2018.00032",
+    "citation": "Joppe Bos, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky, John M. Schanck, Peter Schwabe, Gregor Seiler, Damien Stehlé. CRYSTALS - Kyber: A CCA-Secure Module-Lattice-Based KEM. 2018 IEEE European Symposium on Security and Privacy, pp. 353–367, 2018.",
+    "catalogId": "CL233",
+    "checkedUtc": "2026-12-21",
+    "label": "Original Kyber construction",
+    "note": "The 2018 Kyber construction paper, cited separately from the later FIPS 203 ML-KEM standard."
+  }
+]

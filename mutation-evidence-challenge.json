@@ -1,0 +1,358 @@
+{
+  "recordedAt": "2026-12-22T14:52:25.379Z",
+  "testFile": "src/challenge/timing-recovery.test.ts",
+  "sourceSha256": "6b2a0b6401f0fd8c684a62b683bb91010e56586b424a7ddb02bfe11ae1e36ec7",
+  "baselineArtifactSha256": "5b116df140fc92ec9a37ee3f25ee0591a55b030201596d0354a6b18e816c1f7c",
+  "restoredArtifactSha256": "5b116df140fc92ec9a37ee3f25ee0591a55b030201596d0354a6b18e816c1f7c",
+  "mutations": [
+    {
+      "name": "one wrong coefficient still wins",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "15d84f0c48f01e29bd5b8e63120ec84d1184b22704f2c331950c3ca777598c95",
+      "failedTest": "needs all eight coefficients, and one wrong number loses"
+    },
+    {
+      "name": "one right coefficient is enough",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "d8af90b31d9e696950be6ae58157ac4d103159e62c764fb7ea8a50ed4bf75796",
+      "failedTest": "needs all eight coefficients, and one wrong number loses"
+    },
+    {
+      "name": "the sign of a coefficient does not matter",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "84019a6a75ab1ac56be8f2c00eb0c9ff0e9272af62c141ad4634c72c181817a5",
+      "failedTest": "needs all eight coefficients, and one wrong number loses"
+    },
+    {
+      "name": "the last coefficient is never compared",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "21d4e68ef86bb5d54bff213c1c89547506cf1ae2f12db67852373628c32d7b83",
+      "failedTest": "needs all eight coefficients, and one wrong number loses"
+    },
+    {
+      "name": "every finished game is a win",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "e1c90ae9c7cf232414492c349636e2180424d77fc6ebf74453e228c3e99250a3",
+      "failedTest": "is won by the two probes in fresh games, and the patched path gives the program nothing"
+    },
+    {
+      "name": "every game has the same secret",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "0fecf66cda0edbc7633f7fca8088c1f60a2caea781f7488f427aa8c7584135e9",
+      "failedTest": "takes a new secret from the lab for every game"
+    },
+    {
+      "name": "the secret is always zero",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "872c944127173aec125c72d22ffac61b88a7e990eeb9eacf31770b80c4e1a48a",
+      "failedTest": "takes a new secret from the lab for every game"
+    },
+    {
+      "name": "the secret has one value less",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "df63bd1252c04cb2f81444fcb0830a0ee059f65c8f5972c2d83cfa5356b1e89b",
+      "failedTest": "takes a new secret from the lab for every game"
+    },
+    {
+      "name": "fewer secret coefficients than the page says",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "72bc14b64aabc35c896bcb33928f82f2daf168e5bfba2597a2bda199449704c6",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "the secret does not reach the device",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "32babb10d94035d6e41be9e58b8a3866111bad06fb55201f3b5dc7d324f702a3",
+      "failedTest": "adds each offset to its own secret coefficient modulo q and leaves the rest at zero"
+    },
+    {
+      "name": "the secret is subtracted from the offset",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "89fbfd1d18c57820d2025148677870916fa82de423e7086b948eb6746e360ff1",
+      "failedTest": "adds each offset to its own secret coefficient modulo q and leaves the rest at zero"
+    },
+    {
+      "name": "the sum is not reduced modulo q",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "0e3a3b87559769ad9b4c00601786d6295a8bb762469146d6b8c2682cfe135dea",
+      "failedTest": "adds each offset to its own secret coefficient modulo q and leaves the rest at zero"
+    },
+    {
+      "name": "the other coefficients are not zero",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "a620ffe603bef4922434247e53562d3ed782be58cefd9cbe7500d944c533ea76",
+      "failedTest": "adds each offset to its own secret coefficient modulo q and leaves the rest at zero"
+    },
+    {
+      "name": "the first offset goes to every coefficient",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "ab54df08a53d3268386038c113df59955d4366649a5fc51f470a1b427593ce97",
+      "failedTest": "adds each offset to its own secret coefficient modulo q and leaves the rest at zero"
+    },
+    {
+      "name": "the patched path runs the division",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "e9ff35c0104f6135d5ad890832f326d38a9b6acec969fc515f5012f5269c8122",
+      "failedTest": "reproduces the separately computed times on both paths"
+    },
+    {
+      "name": "the vulnerable path runs the fix",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "0e3937fddaece02a0ad62a7e761c6cbcd768603c5a05378de7c5693cf2c62f6a",
+      "failedTest": "reproduces the separately computed times on both paths"
+    },
+    {
+      "name": "the two oracle methods are exchanged",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "e054b3af8d1b2a97b7881f835eda44daeeab8c15964d833cbb72b7eaadb79413",
+      "failedTest": "reproduces the separately computed times on both paths"
+    },
+    {
+      "name": "one time is repeated instead of measured again",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "ca2253721c38bc6857fb657997ea4aab3c3cfb2151465caad174aff6845249ba",
+      "failedTest": "reproduces the separately computed times on both paths"
+    },
+    {
+      "name": "the game times the target that the page shows",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "29df886409e9cd59e73da8b25d6dd770e387a1c62f1016a5244c4f440482d04b",
+      "failedTest": "simulates the Cortex-A7 whatever the page shows, and leaves the page as it was"
+    },
+    {
+      "name": "the game changes the target of the page",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "12ea844471304dcf8b79f13d7b37bab90d0fe2a75c31335cefbf3af1df350418",
+      "failedTest": "simulates the Cortex-A7 whatever the page shows, and leaves the page as it was"
+    },
+    {
+      "name": "the game simulates the other processor",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "7256d99a5f640ed2ad61d816e1c5ad3fbf34ac19dae439819ad9a2f7d0755fe5",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "more timings than the page says",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "be4057adc9d105fbb50950551ed4e16c2c1ea7982894efe0bb19b7dfcdf17f11",
+      "failedTest": "allows 640 timings on both paths together and eight free info calls"
+    },
+    {
+      "name": "many timings in one call count as one",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "2bfa08ba59d4fb35e3b60301c570ebd5e30f5e9f11e06e4cdd34e16052d90063",
+      "failedTest": "allows 640 timings on both paths together and eight free info calls"
+    },
+    {
+      "name": "timings are free",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "f285ecf0b41950b6d3c7120bbb874dfca8a57f2bcb7abaffa1fc4468f87140b0",
+      "failedTest": "allows 640 timings on both paths together and eight free info calls"
+    },
+    {
+      "name": "more info calls than the page says",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "11eb551722537ce59e7c6d89d218f80302f219daf1336bcfc5e518118357dae1",
+      "failedTest": "allows 640 timings on both paths together and eight free info calls"
+    },
+    {
+      "name": "info calls use up the timings",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "a81b6e1ec62dff28b33b98052547ca80e609af2e2bbf26c17b4abd8845412d01",
+      "failedTest": "allows 640 timings on both paths together and eight free info calls"
+    },
+    {
+      "name": "info gives the wrong modulus",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "6e17ddefd14a667d5a6be183628e78291d3888bdd6f96afd6d6e4a140e9939cd",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "info gives the wrong number of coefficients",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "a281967fb1b2e85c056186dd9898be917af67eb1fd0e12f2e714d0a2d22cd5d3",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "info gives the wrong number of secret coefficients",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "85dcb2ae8576eb806f286b878ca7781a869e25da52e8d4640c4657f7e9a8ba8e",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "info leaves out a possible secret value",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "c75ba20b96f3ef8497a7d8a619c6bf4f1d2281d1f364ed3bdfd9b347cd6adae2",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "info leaves out the largest cost step",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "21022f2a9a95a47401843bf29f1cb2b3836b8357ae9de77ac998ca666c4f6225",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "info gives the coefficient in place of the numerator",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "5caab609a2820c6fe2b68be5f9e03abb06b211933a9a6f16434b174af73d46e3",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "info gives the whole cost in place of the extra cycles",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "59685ee6bc8522ce1f4292fc90e8d63879c194b286d16142fbf93f36d1b2b844",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "info gives a smaller budget",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "3ae2f637648e6581173cd9ec05f1f3ca49459642d0422ddeef595665ebcec3f3",
+      "failedTest": "pins the limits and discloses the public facts and nothing else"
+    },
+    {
+      "name": "an offset of q is accepted",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "ec30d361343b58f510b1c92d93746df5b3e77612d161ebda8f98b8b026f4d89e",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "offset 0 is refused",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "96373ec98e0519073a875b0d2c079588a5c7595fb4a8e32c6715962febe7b443",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "the largest offset is refused",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "a0a351085f108615e2f532efed993499bfaa44e37515849aae2ac49491c316fc",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "bytes are read as offsets",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "4fc79667e0ba3aeea1b8e2e21b2637b221c6b38b66e44f36ec5e11e39e28319a",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "a negative offset is accepted",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "c26774f627540c20c084738bf4eef54bb9860b397a50407f322f08288f0524c2",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "fractions are accepted",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "9cb182a1fa39c444cb7f83321cab452de996c2d7985284ed4238b82f438b9f96",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "too many offsets are accepted",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "44ebf67fe4999ef6a10c2217b0c2f0e55d9c31bfc27c5c476087cb0caf47141e",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "too few offsets are accepted",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "137fdc60767553c72225a88f1ef6410db8f7e0dceb4a32d769cb1d3b603e87c6",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "zero timings are accepted",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "fb9b718f6dd36ed86d8bf047daab9e34fa4e1ac8db733c2e690d7470735a16cb",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "a third argument is ignored",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "ead89a02ed99fcfe9ae7217907dcacfe745d9b75554bfa78bb1c96c90bea9f11",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "info accepts an argument",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "bc08ebe363850229f8ad9d0fbc4a773a0bf01c79a18316ecf04df7a48525c5a2",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "info accepts text as an argument",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "67f0574d47e03c388a530a5dc6b8e91a510fbfd5500b07167df26a3146f9a097",
+      "failedTest": "stops the game on a wrong request"
+    },
+    {
+      "name": "a long answer is accepted",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "725642993906ad9655cfbf100ad92f73e11f1f18ffa2c73b0c6d27f94ca6088c",
+      "failedTest": "stops the game on an answer that is not eight numbers of -1, 0 or 1"
+    },
+    {
+      "name": "a short answer is accepted",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "a06e5b690026c405b6d9a93f5eb80249e9a0907313324a77948cef173b5f820d",
+      "failedTest": "stops the game on an answer that is not eight numbers of -1, 0 or 1"
+    },
+    {
+      "name": "any number is accepted in the answer",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "15ccdf51663014906daa14556ac173fca7bfe4b6d825f3eeefcb6f1bdfbaa8ad",
+      "failedTest": "stops the game on an answer that is not eight numbers of -1, 0 or 1"
+    },
+    {
+      "name": "text and bytes are read as an answer",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "8839a34ba12400c69b994a58eb3742cc66fbf20a415e56f7dfab342aedfa2a37",
+      "failedTest": "stops the game on an answer that is not eight numbers of -1, 0 or 1"
+    },
+    {
+      "name": "the result counts the wrong coefficients as right",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "6a166a13023b297dfb46f2f67b686b675945499a77051d245d4b30037cdc902b",
+      "failedTest": "explains a win and every kind of loss in plain words"
+    },
+    {
+      "name": "the result counts the wrong positions from 1",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "b93f880db09dc1fe0596458879d4a6575a2958a747bf86d928714096a048c08f",
+      "failedTest": "explains a win and every kind of loss in plain words"
+    },
+    {
+      "name": "the result does not say that nothing was timed",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "b3dc9977e0ecfe124a4b198ee3b51827f326d657687adf38eea8cbc1f82a4875",
+      "failedTest": "explains a win and every kind of loss in plain words"
+    },
+    {
+      "name": "the result does not explain the patched path",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "e9c92925b52fba00ddbf3f49d3f9343050f42fabcda5f5acb34169e3cf861ea4",
+      "failedTest": "explains a win and every kind of loss in plain words"
+    },
+    {
+      "name": "the timings are not counted for the result",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "d2a90bc439d8c386c939d048e028328e95b6ee8800e5d918e78cda87d2965dc1",
+      "failedTest": "records the secret, the answer and the timings of both paths"
+    },
+    {
+      "name": "the record shows the wrong path",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "caabe103f464cb603596134aa79416541ea708520dff92251f93fa061f5622b8",
+      "failedTest": "records the secret, the answer and the timings of both paths"
+    },
+    {
+      "name": "the record counts the wrong coefficients as right",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "662e1e47a796de56d01994c2b439cde25edd364d9595180dbc8a24801946c860",
+      "failedTest": "records the secret, the answer and the timings of both paths"
+    },
+    {
+      "name": "the record shows the answer as the secret",
+      "file": "src/challenge/timing-recovery.ts",
+      "artifactSha256": "c7e2cde340bfc4ed6936b6391ad2560eb96883e3e8db2d41b7225f50943cc7a6",
+      "failedTest": "records the secret, the answer and the timings of both paths"
+    }
+  ],
+  "allKilled": true
+}

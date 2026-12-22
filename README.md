@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Browser-based educational simulation of the KyberSlash timing attacks on ML-KEM (Kyber), based on the 2025 TCHES CHES Best Paper by Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales B. Paiva, Prasanna Ravi, and Goutam Tamvada. The demo shows how integer division by the Kyber modulus q = 3329 in the reference `poly_tomsg` and `poly_compress` functions leaks secret information through variable division timing on ARM Cortex-A7 and Cortex-M4 targets. Because JavaScript cannot measure real CPU division latency reliably, the browser uses a deterministic timing model built from the paper's own measurements instead of real clock measurements. The lab shows the vulnerable code, the upstream multiply-and-shift replacement verbatim from the pq-crystals fix commit, a live simulation that reveals a reduced teaching secret in the vulnerable model, and a patched-model control with a flat trace by design.
+Browser-based educational simulation of the KyberSlash timing attacks on ML-KEM (Kyber), based on the 2025 TCHES CHES Best Paper by Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales B. Paiva, Prasanna Ravi, and Goutam Tamvada. The demo shows how integer division by the Kyber modulus q = 3329 in the reference `poly_tomsg` and `poly_compress` functions leaks secret information through variable division timing on ARM Cortex-A7 and Cortex-M4 targets. Because JavaScript cannot measure real CPU division latency reliably, the browser uses a deterministic timing model built from the paper's own measurements instead of real clock measurements. The lab shows the vulnerable code, the upstream multiply-and-shift replacement verbatim from the pq-crystals fix commit, a live simulation that reveals a reduced teaching secret in the vulnerable model, and a patched-model control with a flat trace by design. In the **Challenge**, students write the attack themselves in Python: they recover 8 secret coefficients from simulated conversion times, and then run the same program on the patched path.
 
 The one thing the lab refuses to hand-wave is *what actually performs the division*, because that is target-specific and it is the whole point of the paper. On the paper's headline target — a Raspberry Pi 2 (BCM2836, Cortex-A7) with gcc 8.3.0 `-Os` — **no `udiv` instruction executes at all**: gcc compiles for an ABI that does not guarantee a divide instruction, so the division becomes a call to the `__divsi3` software routine, whose cost jumps by **20 cycles at numerator 3,329**, a further **2 at 4,096** and a further **1 at 8,192** (§5.1.1). Since the numerator is `2t + 1664`, those land at coefficients **t = 833, 1216 and 3264** (§5.1.2). The Cortex-M4 (STM32F407VG) target is the one with a hardware `udiv`, whose latency is a step function of the numerator — 2 to 12 cycles, crossing over at 1, 2¹¹, 2¹⁵, 2¹⁹, 2²³, 2²⁷, 2³¹ for d = 3329 (Table 4) — and only the 2¹¹ = 2,048 crossover falls inside the 1,664–8,320 numerators this line can produce.
 
@@ -23,6 +23,36 @@ So the lab draws that causal chain on screen for whichever target is selected: a
 **[systemslibrarian.github.io/crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/)**
 
 Step through a side-by-side oscilloscope where the vulnerable trace swings with secret-dependent division timing while the patched Barrett-reduction trace stays flat, then run a live attack that demonstrates inference on a reduced 768-coefficient teaching secret modeled on ML-KEM-768. Toggle between a simulated Cortex-A7 (Raspberry Pi 2, `__divsi3` software division, a 20-cycle step) and a Cortex-M4 (STM32F407VG, hardware `udiv`, a 2-cycle step) and watch the whole causal chain — thresholds, probes, bands, truth table — move to that target's real numbers.
+
+## Challenge: Recover Secret Coefficients from Simulated Times
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-kyberslash/#challenge) lets students write and run Python in the page. It has one exercise, at advanced level.
+
+| The program can call | What it gets |
+| --- | --- |
+| `oracle.info()` | the public facts of the simulated Cortex-A7, with the cost steps of the division |
+| `oracle.time_vulnerable(offsets, count)` | `count` simulated times of a whole `poly_tomsg` conversion with the division |
+| `oracle.time_patched(offsets, count)` | the same with Barrett reduction |
+
+It must return a list of 8 numbers, each −1, 0 or 1: the secret coefficients.
+
+The device adds one chosen offset to each of its 8 secret coefficients, modulo 3329. The other 248 coefficients of the polynomial are zero. The program never sees the cost of a single division, only the total of 256 divisions with their noise. It may take 640 timings per game on both paths together.
+
+**How a game is won.** Every game takes a new secret from the lab's own key generator. All 8 coefficients must be right. An exception, a wrong request, more than 640 timings, a wrong return type or a timeout stops the run as an error and is never counted as a win.
+
+**What to expect.**
+
+| Program | Predicted share of won games |
+| --- | --- |
+| Worked solution: offsets 832 and 833 for one coefficient at a time, averages of 32 timings | at least 99.7% |
+| The same program on the patched path: every conversion takes 4,128 cycles, so it returns −1 eight times | (5/16)⁸ ≈ 0.009% |
+| The best constant guess, 0 eight times | (3/8)⁸ ≈ 0.04% |
+
+The first number is a careful bound. If the noise of all 256 divisions were independent, the time of one conversion would have a standard deviation of 13.9 cycles, and an average of 32 timings would lie on the wrong side of the limit in about 1 of 7,700 cases. The noise sequence of this lab is spread more evenly, so its averages are even closer to the true value.
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. All times come from the timing model in `src/timing-model.ts` and the two conversions in `src/implementations.ts`, which the exhibits use too. The rules of the game are in `src/challenge/timing-recovery.ts`. The result says nothing about a real processor or a real library. Python runs in the browser with Pyodide, which is served from this site and is loaded only when you start the first run.
+
+**Python kit.** The panel links to `kyberslash-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -55,6 +85,22 @@ cd crypto-lab-kyberslash
 npm install
 npm run dev
 ```
+
+## Build & Verify
+
+```bash
+npm test                          # unit tests and the Python kit tests
+npm run build                     # type check and production build
+npm run test:a11y                 # browser and accessibility tests on that build
+npm run test:challenge-mutations  # proves that the Challenge tests notice a broken rule
+```
+
+- **51 unit tests**, 14 of them for the Challenge.
+- **14 tests for the Python kit**, which has its own separate Python version of the timing model.
+- **42 browser tests**. They run real Python in the page, and they check the panel after a finished run for accessibility problems.
+- **58 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one changes the production build and makes a named test fail. The measured hashes are in `mutation-evidence-challenge.json`.
+
+`python/fixtures/timing-recovery.json` holds times that the page and the kit must both reproduce. They were computed with a separate C program, not with this lab's code.
 
 ## Related Demos
 

@@ -13,7 +13,10 @@
     "verify:phase7": "tsx scripts/verify-phase7.ts",
     "verify:ui": "node scripts/verify-ui.mjs",
     "verify:ui:interactions": "node scripts/verify-ui-interactions.mjs",
-    "test": "vitest run",
+    "test": "npm run test:python && npm run test:unit --",
+    "test:unit": "vitest run",
+    "test:python": "python3 -B -m unittest discover -s python/tests",
+    "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs",
     "test:a11y": "playwright test",
     "reading:write": "node scripts/reading-sync.mjs write",
     "reading:check": "node scripts/reading-sync.mjs check"
@@ -21,6 +24,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
+    "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "playwright": "^1.62.1",
     "tsx": "^4.23.16",
     "typescript": "~7.1.2",

@@ -34,3 +34,4 @@ scripts/shot-*.png
 # Review notes kept locally, not part of the shipped demo
 chat*.md
 gem.md
+__pycache__/

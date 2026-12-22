@@ -14,7 +14,7 @@ test('range readout explains zero denominator without attributing timing spread 
     await expect(verdict).toContainText('same-input baseline');
     await expect(verdict.getByText('Range ratio', { exact: true }))
       .toHaveAccessibleName(/ratio: vulnerable range divided by patched range in this simulation/);
-    await expect(exhibit.locator('.trace-card--safe footer')).toContainText('Range (max − min): 0 cycles');
+    await expect(exhibit.locator('.trace-card--safe .trace-card-summary')).toContainText('Range (max − min): 0 cycles');
   }
   const scan = await new AxeBuilder({ page }).include('#exhibit-2 .verdict')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -83,7 +83,7 @@ test('the oscilloscope identifies the sample window used for its statistics', as
   expect(bins.reduce((sum, bin) => sum + Number(bin[1]), 0)).toBe(28);
   expect(bins.reduce((sum, bin) => sum + Number(bin[2]), 0)).toBe(28);
   expect(bins.filter(bin => Number(bin[2]) > 0)).toHaveLength(1);
-  await expect(traces.locator('.trace-card--safe footer')).toContainText('Distinct whole-cycle values: 1');
+  await expect(traces.locator('.trace-card--safe .trace-card-summary')).toContainText('Distinct whole-cycle values: 1');
   const scan = await new AxeBuilder({ page }).include('#exhibit-2')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);

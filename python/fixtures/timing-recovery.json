@@ -1,0 +1,46 @@
+{
+  "source": "The simulated Cortex-A7 model that this lab documents: cost steps of +20, +2 and +1 cycles at the numerators 3329, 4096 and 8192, which the lab cites from KyberSlash, TCHES 2025(2), sections 5.1.1 and 5.1.2. The base cost, the fixed cost of the patched path and the noise are the lab's own illustrative values.",
+  "computed_with": "gcc, with a separate C program that adds up the 256 division costs and the noise sequence from its first value; the chances with exact fractions in Python. Not copied from the lab's code or from this kit.",
+  "secret": [1, 0, -1, 1, 0, -1, 0, 1],
+  "requests_in_order_from_the_start_of_the_noise_sequence": [
+    {
+      "offsets": [100, 100, 100, 100, 100, 100, 100, 100],
+      "cycles_without_noise": 11296,
+      "times": [11298.422, 11292.186, 11288.977],
+      "patched": 4128
+    },
+    {
+      "offsets": [832, 100, 100, 100, 100, 100, 100, 100],
+      "cycles_without_noise": 11316,
+      "times": [11337.102, 11324.568],
+      "patched": 4128
+    },
+    {
+      "offsets": [100, 833, 100, 100, 100, 100, 100, 100],
+      "cycles_without_noise": 11316,
+      "times": [11303.123, 11331.897],
+      "patched": 4128
+    },
+    {
+      "offsets": [833, 832, 833, 3328, 0, 0, 3264, 1215],
+      "cycles_without_noise": 11384,
+      "times": [11390.186, 11398.251, 11394.294],
+      "patched": 4128
+    }
+  ],
+  "cost_by_coefficient": [
+    [0, 40],
+    [832, 40],
+    [833, 60],
+    [1215, 60],
+    [1216, 62],
+    [3263, 62],
+    [3264, 63],
+    [3328, 63]
+  ],
+  "chance_of_a_constant_answer": {
+    "-1": [390625, 4294967296],
+    "0": [6561, 16777216],
+    "1": [390625, 4294967296]
+  }
+}

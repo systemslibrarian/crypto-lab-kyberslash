@@ -46,8 +46,8 @@ test('exhibit 2 — the leak verdict is what the page’s own numbers imply', as
   await expect(page.locator('#exhibit-2')).toHaveAttribute('aria-busy', 'false');
 
   // The two trace cards each publish their own mean and variance span.
-  const vulnFooter = await textOf(page.locator('.trace-card--danger footer'));
-  const safeFooter = await textOf(page.locator('.trace-card--safe footer'));
+  const vulnFooter = await textOf(page.locator('.trace-card--danger .trace-card-summary'));
+  const safeFooter = await textOf(page.locator('.trace-card--safe .trace-card-summary'));
   const vulnMean = n(vulnFooter.split('Range')[0]);
   const safeMean = n(safeFooter.split('Range')[0]);
   const vulnSpan = n(vulnFooter.split('Range (max − min):')[1]);

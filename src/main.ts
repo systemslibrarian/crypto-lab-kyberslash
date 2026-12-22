@@ -1,5 +1,6 @@
 import './style.css';
 import './_teaching.css';
+import { mountKyberSlashChallenge } from './student-challenge';
 
 import {
   activeProbes,
@@ -96,7 +97,6 @@ interface AppState {
   walkthroughSecret: -1 | 0 | 1;
 }
 
-const QUOTE = '"Whether therefore ye eat, or drink, or whatsoever ye do, do all to the glory of God."';
 const ATTACK_QUERY_BUDGET = 20000;
 const TRACE_LIMIT = 28;
 
@@ -956,6 +956,9 @@ function renderProgressRail(): string {
           <span class="rail-title">${exhibit.shortTitle}</span>
         </a>`,
       ).join('')}
+        <a class="rail-link" href="#challenge">
+          <span class="rail-title">Challenge</span>
+        </a>
     </nav>`;
 }
 
@@ -999,6 +1002,9 @@ function renderHero(): string {
             <p class="cl-hero-why-text">Quantum computers already exist. Fault tolerance keeps errors in check during a calculation. Q-Day would require enough capacity and speed to break a deployed public-key system in practice. A published Kyber implementation leaked timing information on a Raspberry Pi, an ordinary computer. ML-KEM standardization specifies the algorithm. Each implementation still needs its own timing and platform review.</p>
           </aside>
         </header>
+        <aside class="challenge-callout" aria-label="Student challenge">
+          <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+        </aside>
         <div class="hero-cta" role="group" aria-label="Auto-tour controls">
           ${
             state.tourRunning
@@ -1104,12 +1110,12 @@ function renderSmokingGun(): string {
       </div>
       <ul class="evidence-list">${annotations.map((item) => `<li>${item}</li>`).join('')}</ul>
       ${renderBarrettIntuition()}
-      <footer class="code-citations" aria-label="Where this code lives upstream">
+      <div class="code-citations" role="group" aria-label="Where this code lives upstream">
         <span class="citations-label">Upstream</span>
         <a class="citation-chip" href="https://github.com/pq-crystals/kyber/blob/main/ref/poly.c" target="_blank" rel="noopener">pq-crystals/kyber · ref/poly.c</a>
         <a class="citation-chip" href="https://eprint.iacr.org/2024/1049" target="_blank" rel="noopener">KyberSlash paper · eprint 2024/1049</a>
         <a class="citation-chip" href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener">FIPS 203 · ML-KEM standard</a>
-      </footer>
+      </div>
     </section>`;
 }
 
@@ -1412,11 +1418,11 @@ function renderOscilloscope(): string {
           </header>
           ${createPolyline(state.vulnerableSamples, 'danger', traceScale)}
           <ul class="trace-list">${latestMeasurements(state.vulnerableSamples)}</ul>
-          <footer>
+          <div class="trace-card-summary">
             <span>Mean: ${formatInteger(vulnerableStats.value)} cycles</span>
             <span>Range (max − min): ${formatInteger(vulnerableRange)} cycles</span>
             <span>Distinct whole-cycle values: ${formatInteger(new Set(state.vulnerableSamples.map(Math.round)).size)}</span>
-          </footer>
+          </div>
         </article>
         <article class="trace-card trace-card--safe">
           <header>
@@ -1425,11 +1431,11 @@ function renderOscilloscope(): string {
           </header>
           ${createPolyline(state.patchedSamples, 'safe', traceScale)}
           <ul class="trace-list">${latestMeasurements(state.patchedSamples)}</ul>
-          <footer>
+          <div class="trace-card-summary">
             <span>Mean: ${formatInteger(patchedStats.value)} cycles</span>
             <span>Range (max − min): ${formatInteger(patchedRange)} cycles</span>
             <span>Distinct whole-cycle values: ${formatInteger(new Set(state.patchedSamples.map(Math.round)).size)}</span>
-          </footer>
+          </div>
         </article>
       </div>
       ${renderFlipOverlay()}
@@ -1884,30 +1890,6 @@ function render(focusTarget?: string): void {
       ${renderTimeline()}
       ${renderBridge(3)}
       ${renderLessons()}
-      <footer class="footer-note">
-        <p>JavaScript cannot measure the real timing of CPU division instructions reliably. This demo therefore uses a deterministic leakage model aligned with the published KyberSlash paper rather than browser timing APIs.</p>
-        <p class="citation">
-          <span>Reference</span>
-          Bernstein, Bhargavan, Bhasin, Chattopadhyay, Chia, Kannwischer, Kiefer, Paiva, Ravi, Tamvada — “KyberSlash: Exploiting secret-dependent division timings in Kyber implementations,” IACR TCHES 2025(2): 209–234. CHES 2025 Best Paper Award.
-          <a href="https://eprint.iacr.org/2024/1049" target="_blank" rel="noopener">eprint.iacr.org/2024/1049</a>
-          ·
-          <a href="https://github.com/systemslibrarian/crypto-lab-kyberslash" target="_blank" rel="noopener">source on GitHub</a>
-        </p>
-        <p class="citation">
-          <span>Related demos</span>
-          <a href="https://systemslibrarian.github.io/crypto-lab-lattice-fault/" target="_blank" rel="noopener">crypto-lab-lattice-fault</a>
-          ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/" target="_blank" rel="noopener">crypto-lab-kyber-vault</a>
-          ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-hqc-timing/" target="_blank" rel="noopener">crypto-lab-hqc-timing</a>
-          ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/" target="_blank" rel="noopener">crypto-lab-ciphertext-mirror</a>
-        </p>
-        <blockquote class="footer-verse">
-          <p>${QUOTE}</p>
-          <footer>1 Corinthians 10:31</footer>
-        </blockquote>
-      </footer>
       <div class="live-status" aria-hidden="true">
         <span class="live-status__dot ${state.attackRunning || state.measuring ? 'is-active' : ''}"></span>
         <span class="live-status__text">${escapeHtml(state.statusMessage)}</span>
@@ -2150,4 +2132,19 @@ if (typeof window.matchMedia === 'function') {
   motionQuery.addEventListener?.('change', () => {
     setStatusMessage(motionQuery.matches ? 'Reduced motion enabled.' : 'Reduced motion disabled.');
   });
+}
+
+// The panel stands outside #app, because render() draws #app again and a student's program must stay.
+const challenge = document.getElementById('challenge');
+if (challenge) {
+  mountKyberSlashChallenge(challenge);
+
+  // Earlier Challenge links in the Crypto Lab catalog used these two names.
+  const openOldLinks = (): void => {
+    if (window.location.hash !== '#student-adversary' && window.location.hash !== '#attack-challenge') return;
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#challenge`);
+    challenge.scrollIntoView({ block: 'start' });
+  };
+  openOldLinks();
+  window.addEventListener('hashchange', openOldLinks);
 }

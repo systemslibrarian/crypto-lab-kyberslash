@@ -465,13 +465,13 @@ blockquote footer {
   margin-top: 8px;
 }
 
-.trace-card footer,
+.trace-card-summary,
 .analysis-box,
 .attack-subtitle {
   color: var(--muted);
 }
 
-.trace-card footer {
+.trace-card-summary {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -1714,7 +1714,7 @@ blockquote footer {
     grid-template-columns: 1fr;
   }
 
-  .trace-card footer {
+  .trace-card-summary {
     flex-direction: column;
   }
 
@@ -1771,6 +1771,72 @@ blockquote footer {
     flex-basis: 28%;
     min-width: 0;
   }
+}
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
+/* The Challenge and the footer stand below <main>, so <main> needs less room at its end. */
+.lab-shell { padding-bottom: 22px; }
+body > .footer-note,
+#challenge {
+  width: min(1220px, calc(100vw - 32px));
+  margin: 0 auto;
+}
+body > .footer-note { margin-top: 22px; }
+
+/* The shared stylesheet draws the frames of the callout and of the two badges, and the focus rings, in this colour. */
+.challenge-callout,
+#challenge { --accent: var(--cyan); }
+aside.challenge-callout {
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(0, 212, 255, 0.08);
+}
+.challenge-callout a { font-weight: 700; text-underline-offset: 0.2em; }
+
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--cyan);
+  --student-accent-hover: #5fe3ff;
+  --student-accent-ink: #04141c;
+  --student-bg: var(--bg);
+  --student-bg-raised: #0b1b27;
+  --student-surface: #0d1e2a;
+  --student-surface-2: #122635;
+  --student-surface-3: #1a3345;
+  --student-border: #26475a;
+  --student-border-strong: #6d8a9b;
+  --student-text: var(--text);
+  --student-text-dim: #b9cbd7;
+  --student-text-muted: var(--muted);
+  --student-neutral: var(--text);
+  --student-neutral-bg: #122635;
+  --student-ok: var(--safe);
+  --student-ok-bg: #07291c;
+  --student-ok-ink: #c9f8df;
+  --student-warning: var(--amber);
+  --student-warning-bg: #2c2109;
+  --student-alarm: #ff6f92;
+  --student-alarm-bg: #321019;
+  --student-alarm-ink: #ffd9e2;
+  --student-mono: var(--font-mono);
+  --student-display: var(--font-sans);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  /* Clears the shared bar, which stays at the top of the window. */
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+/* A font may draw "->" or "==" as one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
+
+@media (max-width: 720px) {
+  body > .footer-note,
+  #challenge { width: min(1220px, calc(100vw - 18px)); }
+  #challenge { padding: 18px; border-radius: 22px; }
 }
 
 #further-reading, #further-reading * { box-sizing: border-box; }

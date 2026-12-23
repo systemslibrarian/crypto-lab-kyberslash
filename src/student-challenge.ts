@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
@@ -95,6 +96,7 @@ export function mountKyberSlashChallenge(panel: HTMLElement): StudentWorkspace {
     pythonKit: { href: 'kyberslash-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'kyberslash-challenge.json',
     onMount: (mounted) => {
+      addNativeKitNotice(mounted);
       for (const item of mounted.querySelectorAll('#student-python-reference li')) {
         const text = item.textContent ?? '';
         if (text.includes('serialized bytes')) item.innerHTML = QUICK_REFERENCE;

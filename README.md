@@ -52,7 +52,7 @@ The first number is a careful bound. If the noise of all 256 divisions were inde
 
 The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. All times come from the timing model in `src/timing-model.ts` and the two conversions in `src/implementations.ts`, which the exhibits use too. The rules of the game are in `src/challenge/timing-recovery.ts`. The result says nothing about a real processor or a real library. Python runs in the browser with Pyodide, which is served from this site and is loaded only when you start the first run.
 
-**Python kit.** The panel links to `kyberslash-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with its own [README](python/README.md).
+**Python kit.** The panel links to `kyberslash-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Run only your own or trusted Python files. The native runner executes them with your local account’s permissions. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ## What Can Go Wrong
 

@@ -180,15 +180,16 @@ const pill = (await page.locator('.match-pill--total').innerText()).trim();
 ok('attack recovers full key (gold pill)', /768\s*\/\s*768/.test(pill), pill);
 ok('no missing coefficients after run', (await page.locator('.recovery-grid .recovery-cell--unknown').count()) === 0);
 
-// 7. Sticky rail sits below the header (not occluded). Scroll and compare rects.
-await page.evaluate(() => window.scrollTo(0, 1200));
+// 7. A jump from the exhibit strip lands the exhibit below the sticky header (not occluded). Compare rects.
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.locator('.exhibit-strip a[href="#exhibit-3"]').click();
 await page.waitForTimeout(300);
 const rects = await page.evaluate(() => {
   const bar = document.querySelector('.cl-topbar')?.getBoundingClientRect();
-  const rail = document.querySelector('.exhibit-rail')?.getBoundingClientRect();
-  return { barBottom: bar?.bottom, railTop: rail?.top, railVisible: rail ? rail.top >= 0 && rail.height > 0 : false };
+  const exhibit = document.querySelector('#exhibit-3')?.getBoundingClientRect();
+  return { barBottom: bar?.bottom, exhibitTop: exhibit?.top };
 });
-ok('exhibit rail not hidden behind header', rects.railTop >= (rects.barBottom - 2), `railTop=${Math.round(rects.railTop)} barBottom=${Math.round(rects.barBottom)}`);
+ok('strip jump lands the exhibit below the header', rects.exhibitTop >= (rects.barBottom - 2), `exhibitTop=${Math.round(rects.exhibitTop)} barBottom=${Math.round(rects.barBottom)}`);
 
 await page.screenshot({ path: 'scripts/shot-desktop-dark.png', fullPage: false });
 
@@ -203,7 +204,7 @@ const mobile = await ctx.newPage();
 await mobile.goto(BASE, { waitUntil: 'networkidle' });
 await mobile.setViewportSize({ width: 375, height: 800 });
 await mobile.waitForTimeout(300);
-const heroVisible = await mobile.locator('.hero-copy h1').isVisible();
+const heroVisible = await mobile.locator('.cl-hero h1').isVisible();
 ok('mobile hero renders', heroVisible);
 await mobile.screenshot({ path: 'scripts/shot-mobile.png', fullPage: false });
 

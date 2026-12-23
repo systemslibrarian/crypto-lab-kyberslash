@@ -274,7 +274,7 @@ const ATTACK_LOG_LIMIT = 24;
 
 const TRY_THIS: readonly string[] = [
   'Toggle between <strong>Vulnerable reference C</strong> and <strong>Patched Barrett reduction</strong> below. The highlighted expression illustrates the division changed by this patch. The vulnerable line divides by <code>q = 3329</code>; the patched line replaces division with multiplication and a shift.',
-  'Press <strong>Run 100 measurements</strong>. Watch the verdict bar above turn red. The vulnerable trace varies with the selected model’s assigned division costs. The patched trace is flat by design. Then try <strong>Cortex-M4</strong> in the hero — same story, smaller spread.',
+  'Press <strong>Run 100 measurements</strong>. Watch the verdict bar above turn red. The vulnerable trace varies with the selected model’s assigned division costs. The patched trace is flat by design. Then try <strong>Cortex-M4</strong> under Target platform, above Exhibit 1 — same story, smaller spread.',
   'Press <strong>Launch KyberSlash attack</strong>. The 768 cells below light up coefficient by coefficient, and the gold pill confirms a match with the generated teaching secret. When it finishes, switch to <strong>Patched path</strong> and launch again. The patched model supplies no division-based timing signal.',
   'Skim the dates. NIST <em>selected</em> Kyber in <strong>July 2022</strong>; the division leak was found and made public in <strong>November&ndash;December 2023</strong>; ML-KEM only became <strong>FIPS 203</strong> in <strong>August 2024</strong>, eight months after the leak was public. Note also what the patch dates say: most libraries were fixed <em>after</em> disclosure, over months. "Standardised" and "safe to deploy on your target" are not the same property.',
   'Read one lesson per scroll. The cards at the bottom point to neighbouring failure modes in the broader Crypto Lab — fault injection, classical timing oracles, padding oracles — so you can see how KyberSlash fits into the wider implementation-bug genealogy.',
@@ -946,19 +946,22 @@ function measurementSummary(values: number[]): { value: number; stddev: number }
   return aggregateTimings(values, 'mean');
 }
 
-function renderProgressRail(): string {
+/**
+ * The exhibit strip under the Challenge callout: a jump menu to every exhibit, numbered 01 to 05,
+ * and to the Challenge panel last, as 06. The number is hidden from screen readers, so each link is named
+ * by its title alone. The scroll spy below underlines the cell of the part being read.
+ */
+function renderExhibitStrip(): string {
+  const challengeNumber = String(EXHIBITS.length + 1).padStart(2, '0');
   return `
-    <nav class="exhibit-rail" aria-label="Lab exhibits" id="exhibit-rail">
-      ${EXHIBITS.map(
-        (exhibit) => `
-        <a class="rail-link" href="#${exhibit.id}" data-exhibit="${exhibit.number}">
-          <span class="rail-number">${String(exhibit.number).padStart(2, '0')}</span>
-          <span class="rail-title">${exhibit.shortTitle}</span>
-        </a>`,
-      ).join('')}
-        <a class="rail-link" href="#challenge">
-          <span class="rail-title">Challenge</span>
-        </a>
+    <nav class="exhibit-strip" aria-label="Exhibits" id="exhibit-rail">
+      <ol role="list">
+        ${EXHIBITS.map(
+          (exhibit) => `
+        <li><a class="exhibit-strip-item" href="#${exhibit.id}" data-exhibit="${exhibit.number}"><span class="exhibit-strip-num" aria-hidden="true">${String(exhibit.number).padStart(2, '0')}</span> ${exhibit.shortTitle}</a></li>`,
+        ).join('')}
+        <li><a class="exhibit-strip-item" href="#challenge" data-exhibit="challenge"><span class="exhibit-strip-num" aria-hidden="true">${challengeNumber}</span> Challenge</a></li>
+      </ol>
     </nav>`;
 }
 
@@ -980,7 +983,12 @@ function renderBridge(index: number): string {
     </aside>`;
 }
 
-function renderHero(): string {
+/**
+ * The setup that every exhibit shares, at the start of the exhibits: the teaching scope, the Kyber parameters,
+ * the auto-tour and the simulated target. It stands after the exhibit strip, so the top of the page keeps the
+ * shared order: hero, Challenge callout, exhibit strip, then the exhibits.
+ */
+function renderLabBench(): string {
   const platformLabel = PLATFORM_LABELS[state.platform];
   const altPlatform: Platform = state.platform === 'cortex-a7' ? 'cortex-m4' : 'cortex-a7';
   const altLabel = PLATFORM_LABELS[altPlatform];
@@ -989,44 +997,61 @@ function renderHero(): string {
   // __divsi3 jump), +2 at coefficient 192 on Cortex-M4 (the udiv crossover).
   const primaryStep = primaryCoefficientStep(state.platform);
   return `
-    <section class="hero-shell">
-      <div class="hero-copy">
-        <header class="cl-hero">
-          <div class="cl-hero-main">
-            <h1 class="cl-hero-title">KyberSlash</h1>
-            <p class="cl-hero-sub">ML-KEM (Kyber) · timing side-channel · FIPS 203</p>
-            <p class="cl-hero-desc">Watch a secret-dependent division by q=3329 in Kyber's reference C leak its timing, then flip to the Barrett-reduction fix and run a browser simulation using a reduced 768-coefficient teaching secret modeled on ML-KEM-768.</p>
-          </div>
-          <aside class="cl-hero-why" aria-label="Why it matters">
-            <span class="cl-hero-why-label">WHY IT MATTERS</span>
-            <p class="cl-hero-why-text">Quantum computers already exist. Fault tolerance keeps errors in check during a calculation. Q-Day would require enough capacity and speed to break a deployed public-key system in practice. A published Kyber implementation leaked timing information on a Raspberry Pi, an ordinary computer. ML-KEM standardization specifies the algorithm. Each implementation still needs its own timing and platform review.</p>
-          </aside>
-        </header>
-        <aside class="challenge-callout" aria-label="Student challenge">
-          <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
-        </aside>
-        <div class="hero-cta" role="group" aria-label="Auto-tour controls">
-          ${
-            state.tourRunning
-              ? `<button type="button" class="control control--primary" data-action="stop-tour">Stop tour</button>
-                 <span class="hero-cta-hint">Auto-tour running — sit back, it scrolls and runs everything.</span>`
-              : `<button type="button" class="control control--primary" data-action="start-tour">▶ Take the 30-second tour</button>
-                 <span class="hero-cta-hint">The tour compares modeled timing on both paths, then returns to the vulnerable model for the recovery demonstration.</span>`
-          }
-        </div>
-        <div class="platform-toggle" role="group" aria-label="Simulated target platform">
-          <span class="platform-label">Target platform</span>
-          <button type="button" class="chip ${state.platform === 'cortex-a7' ? 'is-active' : ''}" data-action="set-platform-a7" aria-pressed="${state.platform === 'cortex-a7'}" ${state.attackRunning || state.measuring ? 'disabled' : ''}>Cortex-A7</button>
-          <button type="button" class="chip ${state.platform === 'cortex-m4' ? 'is-active' : ''}" data-action="set-platform-m4" aria-pressed="${state.platform === 'cortex-m4'}" ${state.attackRunning || state.measuring ? 'disabled' : ''}>Cortex-M4</button>
-          <span class="platform-current">${state.attackRunning || state.measuring ? 'platform locked while a run is in progress' : `simulating ${escapeHtml(platformLabel)} — biggest exploitable division step here is <strong>+${primaryStep.jump} cycle${primaryStep.jump === 1 ? '' : 's'}</strong> at coefficient <strong>${formatInteger(primaryStep.coefficient)}</strong> · click to switch to ${escapeHtml(altLabel)}`}</span>
-        </div>
-        <div class="hero-notes">
-          <span class="pill pill--danger">KyberSlash1: PKE decryption / poly_tomsg</span>
-          <span class="pill pill--danger">KyberSlash2: PKE encryption / poly_compress &mdash; exploited via re-encryption inside decapsulation</span>
-          <span class="pill pill--safe">December 2023 reference patches. KyberSlash1 on the 1st (public on the 15th). KyberSlash2 on the 30th (public the same day).</span>
-        </div>
+    <section class="lab-bench" aria-label="Simulation setup">
+      <header class="topbar">
+        <p class="topbar-label">Educational side-channel lab</p>
+        <strong>This simulation uses a reduced teaching secret modeled on ML-KEM-768. The published attacks studied vulnerable Kyber implementations.</strong>
+        <details class="param-disclosure">
+          <summary>Kyber parameters (for the curious)</summary>
+          <dl class="param-list">
+            <div><dt>n = ${KYBER_PARAMS.n}</dt><dd>coefficients per polynomial</dd></div>
+            <div><dt>k = ${KYBER_PARAMS.k}</dt><dd>polynomials in the secret vector (768 = 3×256 coefficients total)</dd></div>
+            <div><dt>q = ${KYBER_PARAMS.q}</dt><dd>the prime modulus — the constant every coefficient is divided by, and the source of the leak</dd></div>
+            <div><dt>η1 = ${KYBER_PARAMS.eta1}, η2 = ${KYBER_PARAMS.eta2}</dt><dd>noise widths of the centered binomial distribution the secret is sampled from — with η1 = 2 every real ML-KEM-768 secret coefficient lies in −2…+2. This lab narrows them to −1, 0, +1 so one coefficient falls out of exactly two timing probes.</dd></div>
+            <div><dt>du = ${KYBER_PARAMS.du}, dv = ${KYBER_PARAMS.dv}</dt><dd>ciphertext compression bit-widths — dv drives the KyberSlash2 (poly_compress) variant</dd></div>
+          </dl>
+        </details>
+      </header>
+      <div class="hero-cta" role="group" aria-label="Auto-tour controls">
+        ${
+          state.tourRunning
+            ? `<button type="button" class="control control--primary" data-action="stop-tour">Stop tour</button>
+               <span class="hero-cta-hint">Auto-tour running — sit back, it scrolls and runs everything.</span>`
+            : `<button type="button" class="control control--primary" data-action="start-tour">▶ Take the 30-second tour</button>
+               <span class="hero-cta-hint">The tour compares modeled timing on both paths, then returns to the vulnerable model for the recovery demonstration.</span>`
+        }
+      </div>
+      <div class="platform-toggle" role="group" aria-label="Simulated target platform">
+        <span class="platform-label">Target platform</span>
+        <button type="button" class="chip ${state.platform === 'cortex-a7' ? 'is-active' : ''}" data-action="set-platform-a7" aria-pressed="${state.platform === 'cortex-a7'}" ${state.attackRunning || state.measuring ? 'disabled' : ''}>Cortex-A7</button>
+        <button type="button" class="chip ${state.platform === 'cortex-m4' ? 'is-active' : ''}" data-action="set-platform-m4" aria-pressed="${state.platform === 'cortex-m4'}" ${state.attackRunning || state.measuring ? 'disabled' : ''}>Cortex-M4</button>
+        <span class="platform-current">${state.attackRunning || state.measuring ? 'platform locked while a run is in progress' : `simulating ${escapeHtml(platformLabel)} — biggest exploitable division step here is <strong>+${primaryStep.jump} cycle${primaryStep.jump === 1 ? '' : 's'}</strong> at coefficient <strong>${formatInteger(primaryStep.coefficient)}</strong> · click to switch to ${escapeHtml(altLabel)}`}</span>
+      </div>
+      <div class="hero-notes">
+        <span class="pill pill--danger">KyberSlash1: PKE decryption / poly_tomsg</span>
+        <span class="pill pill--danger">KyberSlash2: PKE encryption / poly_compress &mdash; exploited via re-encryption inside decapsulation</span>
+        <span class="pill pill--safe">December 2023 reference patches. KyberSlash1 on the 1st (public on the 15th). KyberSlash2 on the 30th (public the same day).</span>
       </div>
     </section>`;
+}
+
+/** The hero of the shared layout, and the Challenge callout directly under it. */
+function renderHero(): string {
+  return `
+    <header class="cl-hero">
+      <div class="cl-hero-main">
+        <h1 class="cl-hero-title">KyberSlash</h1>
+        <p class="cl-hero-sub">ML-KEM (Kyber) · timing side-channel · FIPS 203</p>
+        <p class="cl-hero-desc">Watch a secret-dependent division by q=3329 in Kyber's reference C leak its timing, then flip to the Barrett-reduction fix and run a browser simulation using a reduced 768-coefficient teaching secret modeled on ML-KEM-768.</p>
+      </div>
+      <aside class="cl-hero-why" aria-label="Why it matters">
+        <span class="cl-hero-why-label">WHY IT MATTERS</span>
+        <p class="cl-hero-why-text">Quantum computers already exist. Fault tolerance keeps errors in check during a calculation. Q-Day would require enough capacity and speed to break a deployed public-key system in practice. A published Kyber implementation leaked timing information on a Raspberry Pi, an ordinary computer. ML-KEM standardization specifies the algorithm. Each implementation still needs its own timing and platform review.</p>
+      </aside>
+    </header>
+    <aside class="challenge-callout" aria-label="Student challenge">
+      <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+    </aside>`;
 }
 
 function renderCodeLines(lines: readonly CodeLine[]): string {
@@ -1843,6 +1868,16 @@ function renderLessons(): string {
           ).join('')}
         </div>
       </div>
+      <div class="lab-endnote">
+        <p>JavaScript cannot measure the real timing of CPU division instructions reliably. This demo therefore uses a deterministic leakage model aligned with the published KyberSlash paper rather than browser timing APIs.</p>
+        <p class="citation">
+          <span>Reference</span>
+          Bernstein, Bhargavan, Bhasin, Chattopadhyay, Chia, Kannwischer, Kiefer, Paiva, Ravi, Tamvada — “KyberSlash: Exploiting secret-dependent division timings in Kyber implementations,” IACR TCHES 2025(2): 209–234. CHES 2025 Best Paper Award.
+          <a href="https://eprint.iacr.org/2024/1049" target="_blank" rel="noopener">eprint.iacr.org/2024/1049</a>
+          ·
+          <a href="https://github.com/systemslibrarian/crypto-lab-kyberslash" target="_blank" rel="noopener">source on GitHub</a>
+        </p>
+      </div>
     </section>`;
 }
 
@@ -1855,46 +1890,32 @@ function render(focusTarget?: string): void {
       : undefined;
   const nextFocusTarget = focusTarget ?? activeAction;
 
+  // #app stands inside the page's <main>, before the Challenge panel (see index.html). It holds the hero,
+  // the Challenge callout, the exhibit strip and the exhibits, in the shared order.
   app.innerHTML = `
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <main id="main-content" class="lab-shell" tabindex="-1">
-      <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">${escapeHtml(state.statusMessage)}</div>
-      <header class="topbar">
-        <p class="topbar-label">Educational side-channel lab</p>
-        <strong>This simulation uses a reduced teaching secret modeled on ML-KEM-768. The published attacks studied vulnerable Kyber implementations.</strong>
-        <details class="param-disclosure">
-          <summary>Kyber parameters (for the curious)</summary>
-          <dl class="param-list">
-            <div><dt>n = ${KYBER_PARAMS.n}</dt><dd>coefficients per polynomial</dd></div>
-            <div><dt>k = ${KYBER_PARAMS.k}</dt><dd>polynomials in the secret vector (768 = 3×256 coefficients total)</dd></div>
-            <div><dt>q = ${KYBER_PARAMS.q}</dt><dd>the prime modulus — the constant every coefficient is divided by, and the source of the leak</dd></div>
-            <div><dt>η1 = ${KYBER_PARAMS.eta1}, η2 = ${KYBER_PARAMS.eta2}</dt><dd>noise widths of the centered binomial distribution the secret is sampled from — with η1 = 2 every real ML-KEM-768 secret coefficient lies in −2…+2. This lab narrows them to −1, 0, +1 so one coefficient falls out of exactly two timing probes.</dd></div>
-            <div><dt>du = ${KYBER_PARAMS.du}, dv = ${KYBER_PARAMS.dv}</dt><dd>ciphertext compression bit-widths — dv drives the KyberSlash2 (poly_compress) variant</dd></div>
-          </dl>
-        </details>
-      </header>
-      ${renderHero()}
-      <section class="status-strip">
-        <article><span>Reference risk</span><strong>division on secret data</strong></article>
-        <article><span>Current vulnerable mean</span><strong>${formatInteger(summary.value)} cycles</strong></article>
-        <article><span>Current patched mean</span><strong>${formatInteger(patchedSummary.value)} cycles</strong></article>
-        <article><span>Deployment lesson</span><strong>standardization is not safety</strong></article>
-      </section>
-      ${renderProgressRail()}
-      ${renderSmokingGun()}
-      ${renderBridge(0)}
-      ${renderOscilloscope()}
-      ${renderBridge(1)}
-      ${renderAttack()}
-      ${renderBridge(2)}
-      ${renderTimeline()}
-      ${renderBridge(3)}
-      ${renderLessons()}
-      <div class="live-status" aria-hidden="true">
-        <span class="live-status__dot ${state.attackRunning || state.measuring ? 'is-active' : ''}"></span>
-        <span class="live-status__text">${escapeHtml(state.statusMessage)}</span>
-      </div>
-    </main>`;
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">${escapeHtml(state.statusMessage)}</div>
+    ${renderHero()}
+    ${renderExhibitStrip()}
+    ${renderLabBench()}
+    <section class="status-strip">
+      <article><span>Reference risk</span><strong>division on secret data</strong></article>
+      <article><span>Current vulnerable mean</span><strong>${formatInteger(summary.value)} cycles</strong></article>
+      <article><span>Current patched mean</span><strong>${formatInteger(patchedSummary.value)} cycles</strong></article>
+      <article><span>Deployment lesson</span><strong>standardization is not safety</strong></article>
+    </section>
+    ${renderSmokingGun()}
+    ${renderBridge(0)}
+    ${renderOscilloscope()}
+    ${renderBridge(1)}
+    ${renderAttack()}
+    ${renderBridge(2)}
+    ${renderTimeline()}
+    ${renderBridge(3)}
+    ${renderLessons()}
+    <div class="live-status" aria-hidden="true">
+      <span class="live-status__dot ${state.attackRunning || state.measuring ? 'is-active' : ''}"></span>
+      <span class="live-status__text">${escapeHtml(state.statusMessage)}</span>
+    </div>`;
 
   if (nextFocusTarget) {
     const focusElement = app.querySelector<HTMLElement>(`[data-action="${nextFocusTarget}"]`);
@@ -1915,8 +1936,14 @@ function setupScrollSpy(): void {
   if (scrollSpyObserver) {
     scrollSpyObserver.disconnect();
   }
+  // The exhibits, and the Challenge panel last. The panel stands outside #app, so it is found in the document.
   const exhibits = Array.from(app.querySelectorAll<HTMLElement>('.exhibit[data-exhibit]'));
-  const links = Array.from(app.querySelectorAll<HTMLAnchorElement>('.rail-link[data-exhibit]'));
+  const challengePanel = document.getElementById('challenge');
+  const targets = new Map<Element, string>(exhibits.map((exhibit) => [exhibit, exhibit.dataset.exhibit ?? '']));
+  if (challengePanel) {
+    targets.set(challengePanel, 'challenge');
+  }
+  const links = Array.from(app.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item[data-exhibit]'));
   if (exhibits.length === 0 || links.length === 0) {
     return;
   }
@@ -1925,7 +1952,7 @@ function setupScrollSpy(): void {
   scrollSpyObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        const id = (entry.target as HTMLElement).dataset.exhibit ?? '';
+        const id = targets.get(entry.target) ?? '';
         if (entry.isIntersecting) {
           visible.set(id, entry.intersectionRatio);
         } else {
@@ -1940,16 +1967,17 @@ function setupScrollSpy(): void {
           activeId = id;
         }
       }
+      // The strip underlines the cell of the part being read.
       for (const link of links) {
-        const isActive = link.dataset.exhibit === activeId;
-        link.classList.toggle('is-active', isActive);
-        if (isActive) {
-          link.setAttribute('aria-current', 'location');
+        if (link.dataset.exhibit === activeId) {
+          link.setAttribute('aria-current', 'true');
         } else {
           link.removeAttribute('aria-current');
         }
       }
-      if (activeId && window.history && typeof window.history.replaceState === 'function') {
+      // An exhibit names itself in the address. The Challenge panel leaves the address alone: a shared
+      // program travels in it.
+      if (activeId && activeId !== 'challenge' && window.history && typeof window.history.replaceState === 'function') {
         const desiredHash = `#exhibit-${activeId}`;
         if (window.location.hash !== desiredHash) {
           window.history.replaceState(null, '', desiredHash);
@@ -1958,8 +1986,8 @@ function setupScrollSpy(): void {
     },
     { rootMargin: '-30% 0px -55% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] },
   );
-  for (const exhibit of exhibits) {
-    scrollSpyObserver.observe(exhibit);
+  for (const target of targets.keys()) {
+    scrollSpyObserver.observe(target);
   }
 }
 

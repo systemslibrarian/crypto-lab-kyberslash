@@ -74,15 +74,30 @@ test('using the exhibits keeps the student\'s program, and the game keeps its ow
 
 test('the page has one footer after the Challenge, and it stays when the exhibits are drawn again', async ({ page }) => {
   await page.goto('.');
-  const last = page.locator('.exhibit-rail a').last();
-  await expect(last).toHaveText('Challenge');
+  // The exhibit strip ends with the Challenge. Its number is hidden, so the link is named by its title alone.
+  const last = page.locator('.exhibit-strip a').last();
+  await expect(last).toHaveAccessibleName('Challenge');
   await last.click();
   await expect(page).toHaveURL(/#challenge$/);
   await expect(page.locator('#challenge h2').first()).toBeInViewport();
   await page.locator('[data-action="set-platform-m4"]').click();
-  await expect(page.locator('.footer-note')).toHaveCount(1);
+  await expect(page.locator('.scripture-footer')).toHaveCount(1);
   await expect(page.locator('main footer')).toHaveCount(0);
-  await expect(page.locator('#challenge + .footer-note')).toContainText('1 Corinthians 10:31');
+  // The Challenge ends <main>. Further reading, Related demos and the footer follow it, in that order.
+  expect(await page.evaluate(() => {
+    const parts = ['main', '#further-reading', '.related-demos', 'footer.scripture-footer'].map((selector) =>
+      document.querySelector(selector),
+    );
+    const follows = (a: Element | null, b: Element | null) =>
+      Boolean(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return {
+      last: document.querySelector('main')?.lastElementChild?.id,
+      ordered: parts.every((part, index) => index === 0 || follows(parts[index - 1]!, part)),
+    };
+  })).toEqual({ last: 'challenge', ordered: true });
+  await expect(page.locator('footer.scripture-footer')).toHaveText(
+    'So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31',
+  );
 });
 
 /* ---------- The same in every lab ---------- */

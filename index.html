@@ -153,30 +153,21 @@
     else dedupeBanner();
   })();
 </script>
-    <div id="app"></div>
-    <noscript>
-      <p style="max-width:42rem;margin:48px auto;padding:18px 22px;font-family:system-ui,sans-serif;line-height:1.6;border:1px solid #2a4a44;border-radius:12px;background:#0e1f1e;color:#e8f5f2;">
-        This is an interactive cryptography lab and requires JavaScript to run the
-        timing-model simulation. Source and write-up:
-        <a style="color:#4dcfb0;" href="https://github.com/systemslibrarian/crypto-lab-kyberslash">github.com/systemslibrarian/crypto-lab-kyberslash</a>.
-      </p>
-    </noscript>
-    <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
-    <!-- The footer stands here, because src/main.ts draws #app again after every click. -->
-    <footer class="footer-note">
-      <p>JavaScript cannot measure the real timing of CPU division instructions reliably. This demo therefore uses a deterministic leakage model aligned with the published KyberSlash paper rather than browser timing APIs.</p>
-      <p class="citation">
-        <span>Reference</span>
-        Bernstein, Bhargavan, Bhasin, Chattopadhyay, Chia, Kannwischer, Kiefer, Paiva, Ravi, Tamvada — “KyberSlash: Exploiting secret-dependent division timings in Kyber implementations,” IACR TCHES 2025(2): 209–234. CHES 2025 Best Paper Award.
-        <a href="https://eprint.iacr.org/2024/1049" target="_blank" rel="noopener">eprint.iacr.org/2024/1049</a>
-        ·
-        <a href="https://github.com/systemslibrarian/crypto-lab-kyberslash" target="_blank" rel="noopener">source on GitHub</a>
-      </p>
-      <blockquote class="footer-verse">
-        <p>"Whether therefore ye eat, or drink, or whatsoever ye do, do all to the glory of God."</p>
-        <footer role="presentation">1 Corinthians 10:31</footer>
-      </blockquote>
-    </footer>
+    <!-- One column for the lab, Further reading, Related demos and the verse. -->
+    <div class="page-column">
+    <main id="main-content" class="lab-shell" tabindex="-1">
+      <!-- src/main.ts draws the hero, the Challenge callout, the exhibit strip and the exhibits here, again after every click. -->
+      <div id="app"></div>
+      <noscript>
+        <p style="max-width:42rem;margin:48px auto;padding:18px 22px;font-family:system-ui,sans-serif;line-height:1.6;border:1px solid #2a4a44;border-radius:12px;background:#0e1f1e;color:#e8f5f2;">
+          This is an interactive cryptography lab and requires JavaScript to run the
+          timing-model simulation. Source and write-up:
+          <a style="color:#4dcfb0;" href="https://github.com/systemslibrarian/crypto-lab-kyberslash">github.com/systemslibrarian/crypto-lab-kyberslash</a>.
+        </p>
+      </noscript>
+      <!-- The Challenge panel stands outside #app, so a student's program stays when the exhibits are drawn again. It ends <main>. -->
+      <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
+    </main>
     <!-- BEGIN GENERATED FURTHER READING -->
 
 <section id="further-reading" aria-labelledby="further-reading-title">
@@ -206,6 +197,10 @@
   </nav>
 
 <!-- END GENERATED RELATED DEMOS -->
+    <footer class="scripture-footer">
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+    </footer>
+    </div>
 
 <script type="module" src="./src/main.ts"></script>
   </body>

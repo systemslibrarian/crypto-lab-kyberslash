@@ -1,7 +1,6 @@
 :root {
-  /* Height of the managed shared .cl-topbar (sticky, injected in index.html).
-     Sticky in-page chrome (the exhibit rail) and anchor scroll offsets are
-     measured from below it so nothing hides behind the brand bar. */
+  /* Height of the shared .cl-topbar (sticky, in index.html). Anchor scroll
+     offsets are measured from below it so nothing hides behind the brand bar. */
   --header-h: 64px;
   --bg: #071118;
   --bg-elevated: rgba(12, 24, 34, 0.88);
@@ -10,6 +9,8 @@
   --line-strong: rgba(0, 212, 255, 0.4);
   --text: #dbe9f3;
   --muted: #94a8b7;
+  /* The cell lines of the exhibit strip: 3:1 or more against the page and a cell, hovered or not. */
+  --control-border: #6d8a9b;
   --danger: #ff3366;
   --safe: #00ff88;
   --amber: #ffaa00;
@@ -83,34 +84,18 @@ pre {
   font-family: var(--font-mono);
 }
 
-.lab-shell {
+/* One column for <main> and, after it, Further reading, Related demos and the verse. */
+.page-column {
   width: min(1220px, calc(100vw - 32px));
   margin: 0 auto;
-  padding: 24px 0 80px;
 }
 
-.skip-link,
+.lab-shell {
+  padding: 0;
+}
+
 .sr-only {
   position: absolute;
-}
-
-.skip-link {
-  left: 16px;
-  top: 8px;
-  z-index: 10;
-  padding: 10px 14px;
-  border-radius: 999px;
-  background: var(--bg-panel);
-  border: 1px solid var(--line-strong);
-  transform: translateY(-140%);
-  transition: transform 180ms ease;
-}
-
-.skip-link:focus {
-  transform: translateY(0);
-}
-
-.sr-only {
   width: 1px;
   height: 1px;
   padding: 0;
@@ -121,22 +106,18 @@ pre {
   border: 0;
 }
 
-.topbar,
+.lab-bench,
 .status-strip,
-.panel,
-.hero-shell,
-.footer-note {
+.panel {
   border: 1px solid var(--line);
   background: var(--bg-elevated);
   backdrop-filter: blur(20px);
   box-shadow: var(--shadow);
 }
 
-.topbar,
+.lab-bench,
 .status-strip,
-.hero-shell,
-.panel,
-.footer-note {
+.panel {
   border-radius: 28px;
 }
 
@@ -145,7 +126,6 @@ pre {
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 16px 22px;
 }
 
 .topbar-label,
@@ -185,8 +165,7 @@ pre {
 
 .theme-toggle:focus-visible,
 .control:focus-visible,
-.chip:focus-visible,
-.skip-link:focus-visible {
+.chip:focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 3px;
 }
@@ -202,9 +181,9 @@ pre {
   background: transparent;
 }
 
-.hero-shell {
-  padding: 32px;
-  margin-top: 22px;
+/* The setup every exhibit shares: scope, parameters, tour and target. It follows the exhibit strip. */
+.lab-bench {
+  padding: 24px 28px;
 }
 
 .section-heading h2,
@@ -223,7 +202,7 @@ pre {
 /* Theme mapping for this demo: --text-dim -> --muted, --border -> --line-strong,
    --accent -> --cyan. Label/why-text get explicit --text so contrast holds in
    both themes (no --text-dim var here). */
-.cl-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:clamp(1rem,4vw,3rem);flex-wrap:wrap;margin:clamp(1rem,3vw,2rem) 0 1.5rem;}
+.cl-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:clamp(1rem,4vw,3rem);flex-wrap:wrap;margin:clamp(1rem,3vw,2rem) 0 1.5rem;padding:1.25rem 0 1.5rem;border-bottom:1px solid var(--line-strong);}
 .cl-hero-main{flex:1 1 22rem;min-width:min(100%,20rem);}
 .cl-hero-title{margin:0;font-size:clamp(1.6rem,3.8vw,2.7rem);font-weight:700;line-height:1.1;letter-spacing:.01em;}
 .cl-hero-sub{margin:.4rem 0 0;font-size:clamp(.9rem,1.6vw,1.05rem);letter-spacing:.01em;opacity:.85;}
@@ -611,7 +590,7 @@ blockquote footer {
 .callout p,
 .lesson-grid p,
 .crosslinks li,
-.footer-note p {
+.lab-endnote p {
   margin: 0;
   color: var(--muted);
 }
@@ -633,9 +612,11 @@ blockquote footer {
   margin-top: 18px;
 }
 
-.footer-note {
+/* The scope note and the paper's reference, at the end of the last exhibit. */
+.lab-endnote {
   margin-top: 22px;
-  padding: 18px 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .code-card pre code {
@@ -798,7 +779,7 @@ blockquote footer {
   margin-left: 0;
 }
 
-.footer-note .citation {
+.lab-endnote .citation {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -806,7 +787,7 @@ blockquote footer {
   color: var(--muted);
 }
 
-.footer-note .citation span {
+.lab-endnote .citation span {
   display: inline-block;
   margin-right: 8px;
   padding: 2px 8px;
@@ -818,13 +799,13 @@ blockquote footer {
   color: var(--cyan);
 }
 
-.footer-note .citation a {
+.lab-endnote .citation a {
   color: var(--cyan);
   text-decoration: none;
   border-bottom: 1px dotted currentColor;
 }
 
-.footer-note .citation a:hover {
+.lab-endnote .citation a:hover {
   color: var(--text);
 }
 
@@ -879,9 +860,9 @@ blockquote footer {
 }
 
 .exhibit {
-  /* Clear the shared header (64px) + the sticky exhibit rail (~56px) so anchored
-     jumps and the auto-tour land the section heading in view, not behind chrome. */
-  scroll-margin-top: 132px;
+  /* Clear the shared header so the strip's jumps and the auto-tour land the
+     section heading in view, not behind the brand bar. */
+  scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
 .try-this {
@@ -927,90 +908,59 @@ blockquote footer {
   font-size: 0.92em;
 }
 
-.footer-verse {
-  margin-top: 18px;
-  padding: 14px 18px;
-  border-radius: 14px;
-  border-left: 3px solid var(--amber);
-  background: linear-gradient(135deg, rgba(255, 170, 0, 0.08), rgba(0, 212, 255, 0.05));
+/* The exhibit strip. --strip-line is the cell boundary: the lab's control-border colour, which reaches
+   3:1 against the page background and against a cell, hovered or not. Each cell draws its own top and
+   left line; the list draws the right and bottom edge, so every cell keeps a 3:1 edge. */
+.exhibit-strip { --strip-line: var(--control-border); margin: 1.25rem 0; }
+.exhibit-strip > ol,
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
 }
-
-.footer-verse p {
+.exhibit-strip > ol { margin: 0; }
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
   margin: 0;
-  color: var(--text);
-  font-size: 0.95rem;
-  font-style: italic;
-}
-
-.footer-verse footer {
-  margin-top: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--amber);
-}
-
-.exhibit-rail {
-  position: sticky;
-  /* Sticks just below the shared brand bar, not at top:0 behind it. */
-  top: calc(var(--header-h) + 8px);
-  z-index: 9;
-  display: flex;
-  gap: 6px;
-  margin: 0 -8px 8px;
-  padding: 10px 8px;
-  border-radius: 999px;
-  /* Theme-aware so the rail isn't a dark pill on the light theme. */
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
   background: var(--bg-elevated);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--line);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.exhibit-rail::-webkit-scrollbar {
-  display: none;
-}
-
-.rail-link {
-  flex: 1 1 0;
-  min-width: max-content;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
-  color: var(--muted);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
   text-decoration: none;
-  border: 1px solid transparent;
-  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
-  white-space: nowrap;
+  cursor: pointer;
 }
-
-.rail-link:hover {
-  color: var(--text);
-  border-color: var(--line-strong);
-}
-
-.rail-link.is-active {
-  color: var(--text);
-  background: rgba(0, 212, 255, 0.10);
-  border-color: rgba(0, 212, 255, 0.45);
-}
-
-.rail-number {
-  font-weight: 700;
-  color: var(--cyan);
-  letter-spacing: 0.12em;
-}
-
-.rail-link.is-active .rail-number {
-  color: var(--gold);
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--cyan) 8%, var(--bg-elevated)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+.exhibit-strip-item[aria-selected="true"],
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--cyan); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--cyan); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol,
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd),
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 .platform-toggle {
@@ -1684,9 +1634,8 @@ blockquote footer {
 }
 
 @media (max-width: 720px) {
-  .lab-shell {
+  .page-column {
     width: min(100vw - 18px, 1220px);
-    padding-top: 14px;
   }
 
   .fact-grid,
@@ -1695,17 +1644,13 @@ blockquote footer {
     grid-template-columns: 1fr;
   }
 
-  .topbar,
-  .hero-shell,
-  .panel,
-  .footer-note {
+  .lab-bench,
+  .panel {
     border-radius: 22px;
   }
 
-  .topbar,
-  .hero-shell,
+  .lab-bench,
   .panel,
-  .footer-note,
   .status-strip {
     padding: 18px;
   }
@@ -1774,20 +1719,14 @@ blockquote footer {
 }
 
 /* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
-/* The Challenge and the footer stand below <main>, so <main> needs less room at its end. */
-.lab-shell { padding-bottom: 22px; }
-body > .footer-note,
-#challenge {
-  width: min(1220px, calc(100vw - 32px));
-  margin: 0 auto;
-}
-body > .footer-note { margin-top: 22px; }
+/* The panel ends <main>, after the last exhibit. */
+#challenge { margin-top: 22px; }
 
 /* The shared stylesheet draws the frames of the callout and of the two badges, and the focus rings, in this colour. */
 .challenge-callout,
 #challenge { --accent: var(--cyan); }
 aside.challenge-callout {
-  margin: 14px 0 0;
+  margin: 0;
   padding: 14px 18px;
   border-radius: 14px;
   background: rgba(0, 212, 255, 0.08);
@@ -1834,24 +1773,39 @@ aside.challenge-callout {
 #challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 
 @media (max-width: 720px) {
-  body > .footer-note,
-  #challenge { width: min(1220px, calc(100vw - 18px)); }
   #challenge { padding: 18px; border-radius: 22px; }
 }
 
-#further-reading, #further-reading * { box-sizing: border-box; }
+/* ---- The end of the page: Further reading, Related demos and the verse, in <main>'s column ---- */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
 #further-reading {
-  width: calc(100% - 2rem);
-  max-width: 1100px;
-  margin: 1.5rem auto;
-  padding: 1rem;
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--bg-panel);
-  color: var(--text);
-  overflow-wrap: anywhere;
 }
-#further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; list-style: disc; }
-#further-reading li + li { margin-top: 0.9rem; }
-#further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--muted); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--cyan);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--cyan); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
+}

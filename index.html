@@ -172,16 +172,6 @@
         ·
         <a href="https://github.com/systemslibrarian/crypto-lab-kyberslash" target="_blank" rel="noopener">source on GitHub</a>
       </p>
-      <p class="citation">
-        <span>Related demos</span>
-        <a href="https://systemslibrarian.github.io/crypto-lab-lattice-fault/" target="_blank" rel="noopener">crypto-lab-lattice-fault</a>
-        ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/" target="_blank" rel="noopener">crypto-lab-kyber-vault</a>
-        ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-hqc-timing/" target="_blank" rel="noopener">crypto-lab-hqc-timing</a>
-        ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/" target="_blank" rel="noopener">crypto-lab-ciphertext-mirror</a>
-      </p>
       <blockquote class="footer-verse">
         <p>"Whether therefore ye eat, or drink, or whatsoever ye do, do all to the glory of God."</p>
         <footer role="presentation">1 Corinthians 10:31</footer>
@@ -191,13 +181,31 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
       <li><strong>Original Kyber construction.</strong> Joppe Bos, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky, John M. Schanck, Peter Schwabe, Gregor Seiler, Damien Stehlé. CRYSTALS - Kyber: A CCA-Secure Module-Lattice-Based KEM. 2018 IEEE European Symposium on Security and Privacy, pp. 353–367, 2018. <a href="https://doi.org/10.1109/EuroSP.2018.00032" target="_blank" rel="noopener noreferrer">doi:10.1109/EuroSP.2018.00032</a>. The 2018 Kyber construction paper, cited separately from the later FIPS 203 ML-KEM standard.</li>
+      <li><strong>Timing attacks on public-key implementations.</strong> Paul C. Kocher. Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems. Advances in Cryptology – CRYPTO ’96, Springer, pp. 104–113, 1996. <a href="https://doi.org/10.1007/3-540-68697-5_9" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-68697-5_9</a>. The 1996 paper on timing attacks against implementations of Diffie-Hellman, RSA, DSS and other systems; KyberSlash is a timing attack of the same kind on Kyber, with the division by q as the step whose running time depends on secret data.</li>
+      <li><strong>The KyberSlash attacks.</strong> Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales Bandiera Paiva, Prasanna Ravi, Goutam Tamvada. KyberSlash: Exploiting secret-dependent division timings in Kyber implementations. IACR Transactions on Cryptographic Hardware and Embedded Systems 2025(2), pp. 209–234, 2025. <a href="https://doi.org/10.46586/tches.v2025.i2.209-234" target="_blank" rel="noopener noreferrer">doi:10.46586/tches.v2025.i2.209-234</a>. The paper behind this lab: two timing vulnerabilities, KyberSlash1 and KyberSlash2, in several Kyber implementations including the official reference code, with secret keys recovered on a Raspberry Pi 2 (Arm Cortex-A7) and an Arm Cortex-M4, plus a Valgrind patch that finds variable-time instructions on secret data; Exhibits 1 to 3 and the Challenge model its division timings on a reduced teaching secret.</li>
+      <li><strong>Side-channel attacks on CCA-secure lattice KEMs.</strong> Prasanna Ravi, Sujoy Sinha Roy, Anupam Chattopadhyay, Shivam Bhasin. Generic Side-channel attacks on CCA-secure lattice-based PKE and KEMs. IACR Transactions on Cryptographic Hardware and Embedded Systems 2020(3), pp. 307–335, 2020. <a href="https://doi.org/10.46586/tches.v2020.i3.307-335" target="_blank" rel="noopener noreferrer">doi:10.46586/tches.v2020.i3.307-335</a>. Shows how electromagnetic leakage from decapsulation gives a plaintext-checking oracle, which reveals information about the decryption result that an IND-CCA KEM normally hides, and uses chosen ciphertexts to recover the complete secret keys of six lattice-based schemes on an Arm Cortex-M4 within minutes; KyberSlash1 also chooses ciphertexts and watches decryption through a side channel, in its case the running time of poly_tomsg.</li>
+      <li><strong>Side-channel attack on Barrett reduction in Kyber.</strong> Bo-Yeon Sim, Aesun Park, Dong-Guk Han. Chosen-Ciphertext Clustering Attack on CRYSTALS-KYBER Using the Side-Channel Leakage of Barrett Reduction. IEEE Internet of Things Journal 9(21), pp. 21382–21397, 2022. <a href="https://doi.org/10.1109/jiot.2022.3179683" target="_blank" rel="noopener noreferrer">doi:10.1109/jiot.2022.3179683</a>. Recovers an entire Kyber secret key on an Arm Cortex-M4 from the side-channel leakage of Barrett reduction during decapsulation, with six chosen ciphertexts for Kyber512 and Kyber768; Barrett reduction is also the lab&#39;s patched path, and a fix for the division timing is not a fix for every side channel.</li>
+      <li><strong>Hertzbleed frequency side channel.</strong> Yingchen Wang, Riccardo Paccagnella, Elizabeth Tang He, Hovav Shacham, Christopher W. Fletcher, David Kohlbrenner. Hertzbleed: Turning Power Side-Channel Attacks Into Remote Timing Attacks on x86. IEEE Micro 43(4), pp. 19–27, 2023. <a href="https://doi.org/10.1109/mm.2023.3274619" target="_blank" rel="noopener noreferrer">doi:10.1109/mm.2023.3274619</a>. Shows that the dynamic frequency scaling of modern x86 CPUs depends on power consumption and so on data, which turns power side channels into remote timing attacks, with full key extraction from a constant-time implementation of supersingular isogeny key encapsulation: the effect behind Exhibit 5&#39;s note that code taking the same number of cycles can still take different amounts of time.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-lattice-fault/">Lattice Fault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">Kyber Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-hqc-timing/">HQC Timing</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/">Ciphertext Mirror</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <script type="module" src="./src/main.ts"></script>
   </body>

@@ -30,6 +30,103 @@
       "catalogRowAtCheck": 339,
       "citation": "Joppe Bos, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky, John M. Schanck, Peter Schwabe, Gregor Seiler, Damien Stehlé. CRYSTALS - Kyber: A CCA-Secure Module-Lattice-Based KEM. 2018 IEEE European Symposium on Security and Privacy, pp. 353–367, 2018.",
       "editionNote": "The visible DOI cites the 2018 conference publication. The catalog identity records the 2017 ePrint 2017/634 version of the same titled work; editions are distinguished. Full byline follows the authors’ resource page, expanding Crossref’s abbreviated T. Lepoint."
+    },
+    {
+      "doi": "10.1007/3-540-68697-5_9",
+      "title": "Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems",
+      "authors": [
+        "Paul C. Kocher"
+      ],
+      "year": 1996,
+      "publisher": "Springer",
+      "venue": "Advances in Cryptology – CRYPTO ’96 (Lecture Notes in Computer Science)",
+      "pages": "104-113",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-68697-5_9",
+      "catalogId": "CL14517",
+      "citation": "Paul C. Kocher. Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems. Advances in Cryptology – CRYPTO ’96, Springer, pp. 104–113, 1996.",
+      "checkedUtc": "2026-12-23",
+      "editionNote": "The catalog row gives no year or authors; OpenAlex gives 1996 and Paul C. Kocher. OpenAlex has no abstract for this paper, so the note keeps to its title."
+    },
+    {
+      "doi": "10.46586/tches.v2025.i2.209-234",
+      "title": "KyberSlash: Exploiting secret-dependent division timings in Kyber implementations",
+      "authors": [
+        "Daniel J. Bernstein",
+        "Karthikeyan Bhargavan",
+        "Shivam Bhasin",
+        "Anupam Chattopadhyay",
+        "Tee Kiah Chia",
+        "Matthias J. Kannwischer",
+        "Franziskus Kiefer",
+        "Thales Bandiera Paiva",
+        "Prasanna Ravi",
+        "Goutam Tamvada"
+      ],
+      "year": 2025,
+      "publisher": "International Association for Cryptologic Research",
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems 2025(2)",
+      "pages": "209-234",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2025.i2.209-234",
+      "catalogId": "CL174",
+      "citation": "Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales Bandiera Paiva, Prasanna Ravi, Goutam Tamvada. KyberSlash: Exploiting secret-dependent division timings in Kyber implementations. IACR Transactions on Cryptographic Hardware and Embedded Systems 2025(2), pp. 209–234, 2025.",
+      "checkedUtc": "2026-12-23",
+      "editionNote": "The DOI cites the TCHES 2025(2) publication (OpenAlex year 2025). The catalog row gives the year 2024, that of its IACR ePrint 2024/1049 version of the same titled work."
+    },
+    {
+      "doi": "10.46586/tches.v2020.i3.307-335",
+      "title": "Generic Side-channel attacks on CCA-secure lattice-based PKE and KEMs",
+      "authors": [
+        "Prasanna Ravi",
+        "Sujoy Sinha Roy",
+        "Anupam Chattopadhyay",
+        "Shivam Bhasin"
+      ],
+      "year": 2020,
+      "publisher": "International Association for Cryptologic Research",
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems 2020(3)",
+      "pages": "307-335",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2020.i3.307-335",
+      "catalogId": "CL1777",
+      "citation": "Prasanna Ravi, Sujoy Sinha Roy, Anupam Chattopadhyay, Shivam Bhasin. Generic Side-channel attacks on CCA-secure lattice-based PKE and KEMs. IACR Transactions on Cryptographic Hardware and Embedded Systems 2020(3), pp. 307–335, 2020.",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/jiot.2022.3179683",
+      "title": "Chosen-Ciphertext Clustering Attack on CRYSTALS-KYBER Using the Side-Channel Leakage of Barrett Reduction",
+      "authors": [
+        "Bo-Yeon Sim",
+        "Aesun Park",
+        "Dong-Guk Han"
+      ],
+      "year": 2022,
+      "publisher": "Institute of Electrical and Electronics Engineers",
+      "venue": "IEEE Internet of Things Journal 9(21)",
+      "pages": "21382-21397",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/jiot.2022.3179683",
+      "catalogId": "CL3308",
+      "citation": "Bo-Yeon Sim, Aesun Park, Dong-Guk Han. Chosen-Ciphertext Clustering Attack on CRYSTALS-KYBER Using the Side-Channel Leakage of Barrett Reduction. IEEE Internet of Things Journal 9(21), pp. 21382–21397, 2022.",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/mm.2023.3274619",
+      "title": "Hertzbleed: Turning Power Side-Channel Attacks Into Remote Timing Attacks on x86",
+      "authors": [
+        "Yingchen Wang",
+        "Riccardo Paccagnella",
+        "Elizabeth Tang He",
+        "Hovav Shacham",
+        "Christopher W. Fletcher",
+        "David Kohlbrenner"
+      ],
+      "year": 2023,
+      "publisher": "Institute of Electrical and Electronics Engineers",
+      "venue": "IEEE Micro 43(4)",
+      "pages": "19-27",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/mm.2023.3274619",
+      "catalogId": "CL1580",
+      "citation": "Yingchen Wang, Riccardo Paccagnella, Elizabeth Tang He, Hovav Shacham, Christopher W. Fletcher, David Kohlbrenner. Hertzbleed: Turning Power Side-Channel Attacks Into Remote Timing Attacks on x86. IEEE Micro 43(4), pp. 19–27, 2023.",
+      "checkedUtc": "2026-12-23",
+      "editionNote": "The DOI cites the IEEE Micro article (OpenAlex year 2023). The catalog row gives the year 2022 for the same title and byline."
     }
   ]
 }

@@ -102,13 +102,6 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 
 `python/fixtures/timing-recovery.json` holds times that the page and the kit must both reproduce. They were computed with a separate C program, not with this lab's code.
 
-## Related Demos
-
-- [crypto-lab-lattice-fault](https://systemslibrarian.github.io/crypto-lab-lattice-fault/) — broader side-channel and fault surface across ML-KEM and ML-DSA.
-- [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — the ML-KEM scheme itself: KeyGen, Encaps, Decaps.
-- [crypto-lab-hqc-timing](https://systemslibrarian.github.io/crypto-lab-hqc-timing/) — a timing oracle in another post-quantum KEM (HQC).
-- [crypto-lab-ciphertext-mirror](https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/) — ML-KEM decoder and FO-transform attack surface.
-
 ## What You Learn In 3 Minutes
 
 - **The bug**: a single `/ KYBER_Q` on a secret-dependent numerator inside `poly_tomsg` and `poly_compress` leaks key bits through variable division cost — a `__divsi3` software routine on the paper's Cortex-A7 build, a hardware `udiv` on Cortex-M4.
@@ -140,8 +133,26 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **Original Kyber construction.** Joppe Bos, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky, John M. Schanck, Peter Schwabe, Gregor Seiler, Damien Stehlé. CRYSTALS - Kyber: A CCA-Secure Module-Lattice-Based KEM. 2018 IEEE European Symposium on Security and Privacy, pp. 353–367, 2018. [doi:10.1109/EuroSP.2018.00032](https://doi.org/10.1109/EuroSP.2018.00032). The 2018 Kyber construction paper, cited separately from the later FIPS 203 ML-KEM standard.
+- **Timing attacks on public-key implementations.** Paul C. Kocher. Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems. Advances in Cryptology – CRYPTO ’96, Springer, pp. 104–113, 1996. [doi:10.1007/3-540-68697-5_9](https://doi.org/10.1007/3-540-68697-5_9). The 1996 paper on timing attacks against implementations of Diffie-Hellman, RSA, DSS and other systems; KyberSlash is a timing attack of the same kind on Kyber, with the division by q as the step whose running time depends on secret data.
+- **The KyberSlash attacks.** Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales Bandiera Paiva, Prasanna Ravi, Goutam Tamvada. KyberSlash: Exploiting secret-dependent division timings in Kyber implementations. IACR Transactions on Cryptographic Hardware and Embedded Systems 2025(2), pp. 209–234, 2025. [doi:10.46586/tches.v2025.i2.209-234](https://doi.org/10.46586/tches.v2025.i2.209-234). The paper behind this lab: two timing vulnerabilities, KyberSlash1 and KyberSlash2, in several Kyber implementations including the official reference code, with secret keys recovered on a Raspberry Pi 2 (Arm Cortex-A7) and an Arm Cortex-M4, plus a Valgrind patch that finds variable-time instructions on secret data; Exhibits 1 to 3 and the Challenge model its division timings on a reduced teaching secret.
+- **Side-channel attacks on CCA-secure lattice KEMs.** Prasanna Ravi, Sujoy Sinha Roy, Anupam Chattopadhyay, Shivam Bhasin. Generic Side-channel attacks on CCA-secure lattice-based PKE and KEMs. IACR Transactions on Cryptographic Hardware and Embedded Systems 2020(3), pp. 307–335, 2020. [doi:10.46586/tches.v2020.i3.307-335](https://doi.org/10.46586/tches.v2020.i3.307-335). Shows how electromagnetic leakage from decapsulation gives a plaintext-checking oracle, which reveals information about the decryption result that an IND-CCA KEM normally hides, and uses chosen ciphertexts to recover the complete secret keys of six lattice-based schemes on an Arm Cortex-M4 within minutes; KyberSlash1 also chooses ciphertexts and watches decryption through a side channel, in its case the running time of poly_tomsg.
+- **Side-channel attack on Barrett reduction in Kyber.** Bo-Yeon Sim, Aesun Park, Dong-Guk Han. Chosen-Ciphertext Clustering Attack on CRYSTALS-KYBER Using the Side-Channel Leakage of Barrett Reduction. IEEE Internet of Things Journal 9(21), pp. 21382–21397, 2022. [doi:10.1109/jiot.2022.3179683](https://doi.org/10.1109/jiot.2022.3179683). Recovers an entire Kyber secret key on an Arm Cortex-M4 from the side-channel leakage of Barrett reduction during decapsulation, with six chosen ciphertexts for Kyber512 and Kyber768; Barrett reduction is also the lab's patched path, and a fix for the division timing is not a fix for every side channel.
+- **Hertzbleed frequency side channel.** Yingchen Wang, Riccardo Paccagnella, Elizabeth Tang He, Hovav Shacham, Christopher W. Fletcher, David Kohlbrenner. Hertzbleed: Turning Power Side-Channel Attacks Into Remote Timing Attacks on x86. IEEE Micro 43(4), pp. 19–27, 2023. [doi:10.1109/mm.2023.3274619](https://doi.org/10.1109/mm.2023.3274619). Shows that the dynamic frequency scaling of modern x86 CPUs depends on power consumption and so on data, which turns power side channels into remote timing attacks, with full key extraction from a constant-time implementation of supersingular isogeny key encapsulation: the effect behind Exhibit 5's note that code taking the same number of cycles can still take different amounts of time.
 
 <!-- END GENERATED FURTHER READING -->
 
-The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Lattice Fault](https://systemslibrarian.github.io/crypto-lab-lattice-fault/)
+- [Kyber Vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/)
+- [HQC Timing](https://systemslibrarian.github.io/crypto-lab-hqc-timing/)
+- [Ciphertext Mirror](https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+The page and these two lists share `src/reading.json` and `src/related.json`. Run `npm run reading:write` in the application directory after editing either; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

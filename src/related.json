@@ -1,0 +1,6 @@
+[
+  { "id": "lattice-fault", "title": "Lattice Fault" },
+  { "id": "kyber-vault", "title": "Kyber Vault" },
+  { "id": "hqc-timing", "title": "HQC Timing" },
+  { "id": "ciphertext-mirror", "title": "Ciphertext Mirror" }
+]

@@ -45,6 +45,6 @@
     "doi": "10.1109/mm.2023.3274619",
     "catalogId": "CL1580",
     "checkedUtc": "2026-12-23",
-    "note": "Shows that the dynamic frequency scaling of modern x86 CPUs depends on power consumption and so on data, which turns power side channels into remote timing attacks, with full key extraction from a constant-time implementation of supersingular isogeny key encapsulation: the effect behind Exhibit 5's note that code taking the same number of cycles can still take different amounts of time."
+    "note": "Shows that, under certain conditions, the dynamic frequency scaling of modern x86 CPUs depends on power consumption and so on data, which turns power side channels into remote timing attacks, with full key extraction from a constant-time implementation of supersingular isogeny key encapsulation: the effect behind Exhibit 5's note that code taking the same number of cycles can still take different amounts of time."
   }
 ]

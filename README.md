@@ -96,7 +96,7 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 ```
 
 - **51 unit tests**, 14 of them for the Challenge.
-- **14 tests for the Python kit**, which has its own separate Python version of the timing model.
+- **21 tests for the Python kit**, which has its own separate Python version of the timing model.
 - **42 browser tests**. They run real Python in the page, and they check the panel after a finished run for accessibility problems.
 - **58 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one changes the production build and makes a named test fail. The measured hashes are in `mutation-evidence-challenge.json`.
 
